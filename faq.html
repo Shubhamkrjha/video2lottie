@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video to Lottie Converter - FAQ</title>
+    
+    <!-- Cache Control - Prevent browser caching -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    
+    <!-- System Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #000000;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --text-primary: #212529;
+            --text-secondary: #6c757d;
+            --border-color: #dee2e6;
+            --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --primary: #ffffff;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2d2d2d;
+            --text-primary: #ffffff;
+            --text-secondary: #b3b3b3;
+            --border-color: #404040;
+            --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+
+        /* Header */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background-color: rgb(255, 255, 255);
+            color: rgb(0, 0, 0);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            padding: 0 24px;
+            height: 50px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+        }
+
+        [data-theme="dark"] .header {
+            background-color: #222;
+            color: #eee;
+            border-bottom-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .header-content {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 100%;
+            position: relative;
+        }
+
+        .logo {
+            flex-shrink: 0;
+            margin-right: auto;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height: 24px;
+            font-size: 20px;
+            font-weight: 700;
+            color: rgb(0, 0, 0);
+        }
+
+        [data-theme="dark"] .logo {
+            color: rgb(240, 240, 240);
+        }
+
+        .header-center {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex: 1;
+        }
+
+        .nav-container {
+            position: relative;
+        }
+
+        .hamburger {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            padding: 0.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .hamburger span {
+            width: 24px;
+            height: 3px;
+            background: #000000;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        [data-theme="dark"] .hamburger span {
+            background: #ffffff;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -6px);
+        }
+
+        .nav-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: rgb(255, 255, 255);
+            border: 1px solid rgba(0, 0, 0, 0.12);
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            min-width: 200px;
+            padding: 0.5rem 0;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+        }
+
+        [data-theme="dark"] .nav-menu {
+            background: rgb(34, 34, 34);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .nav-menu.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .nav-item {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: rgb(0, 0, 0);
+            text-decoration: none;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        [data-theme="dark"] .nav-item {
+            color: rgb(255, 255, 255);
+        }
+
+        .nav-item:hover {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        [data-theme="dark"] .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .theme-toggle {
+            background: none;
+            color: #000000;
+            border: none;
+            padding: 0.75rem 1rem;
+            text-align: left;
+            width: 100%;
+            cursor: pointer;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        [data-theme="dark"] .theme-toggle {
+            color: #ffffff;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        [data-theme="dark"] .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page-title {
+            font-size: 2.8rem;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 3rem;
+            color: var(--text-primary);
+            position: relative;
+            padding-bottom: 20px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .page-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 2px;
+        }
+
+        .faq-section {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-color);
+            min-height: auto;
+        }
+
+        .section-title {
+            color: var(--primary);
+            margin-bottom: 2rem;
+            font-size: 2rem;
+            font-weight: 600;
+            position: relative;
+            padding-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .section-title:before,
+        .section-title:after {
+            content: '';
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(to right, transparent, var(--border-color), transparent);
+            max-width: 100px;
+        }
+
+        .faq-item {
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .faq-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+            border-color: var(--primary);
+        }
+
+        .faq-question {
+            background: var(--bg-primary);
+            padding: 1.25rem 1.75rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            border-left: 4px solid transparent;
+        }
+
+        .faq-question:hover {
+            background: var(--primary);
+            color: white;
+            border-left: 4px solid white;
+        }
+
+        [data-theme="dark"] .faq-question:hover {
+            background: #ffffff;
+            color: #000000;
+            border-left: 4px solid #000000;
+        }
+
+        .faq-answer {
+            padding: 2rem;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            display: none;
+            line-height: 1.7;
+            font-size: 0.95rem;
+        }
+
+        .faq-answer.active {
+            display: block;
+        }
+
+        .parameter-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            background: var(--bg-primary);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+        }
+
+        .parameter-table th,
+        .parameter-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .parameter-table th {
+            background: #000000;
+            color: white;
+            font-weight: 600;
+        }
+
+        [data-theme="dark"] .parameter-table th {
+            background: #ffffff;
+            color: #000000;
+        }
+
+        .parameter-table tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 1rem;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            margin: 1rem 0;
+            overflow-x: auto;
+        }
+
+        .tip-box {
+            background: linear-gradient(135deg, rgba(23, 162, 184, 0.1), rgba(23, 162, 184, 0.05));
+            border-left: 4px solid var(--info);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 0 12px 12px 0;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 12px rgba(23, 162, 184, 0.1);
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .tip-box:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 20px rgba(23, 162, 184, 0.15);
+        }
+
+        .warning-box {
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.1), rgba(255, 193, 7, 0.05));
+            border-left: 4px solid var(--warning);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 0 12px 12px 0;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 12px rgba(255, 193, 7, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .warning-box:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 20px rgba(255, 193, 7, 0.15);
+        }
+
+        .success-box {
+            background: rgba(40, 167, 69, 0.1);
+            border-left: 4px solid var(--success);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 0 6px 6px 0;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+        }
+
+        .mermaid {
+            text-align: center;
+            margin: 2rem 0;
+            background: var(--bg-primary);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .file-size-calculator {
+            background: var(--bg-primary);
+            padding: 2rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin: 1rem 0;
+        }
+
+        .calculator-input {
+            margin: 0.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .calculator-input label {
+            min-width: 120px;
+            font-weight: 500;
+        }
+
+        .calculator-input input {
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .calculator-result {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        /* Mobile Warning Overlay */
+        .mobile-warning {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0d0d0d;
+            color: #f2f2f2;
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .mobile-warning h1 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: #f2f2f2;
+        }
+
+        .mobile-warning p {
+            font-size: 1rem;
+            opacity: 0.8;
+            line-height: 1.5;
+            max-width: 90%;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-warning {
+                display: flex;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Mobile Warning Overlay -->
+    <div class="mobile-warning">
+        <main>
+            <h1>Video2Lottie</h1>
+            <p>This tool is not optimised for mobile viewing.<br>
+                Please open on your Computer or enable desktop mode in mobile browser.</p>
+        </main>
+    </div>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                Video2Lottie
+            </div>
+            
+            <div class="nav-container">
+                <button class="hamburger" id="hamburger" onclick="toggleNav()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <nav class="nav-menu" id="navMenu">
+                    <button class="nav-item theme-toggle" onclick="toggleTheme()">
+                        <span id="theme-text">Dark Mode</span>
+                    </button>
+                    <a href="index.html" class="nav-item">Home</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <h1 class="page-title">Video to Lottie Converter - FAQ</h1>
+
+        <!-- User Flow Section -->
+        <section class="faq-section">
+            <h2 class="section-title">User Flow & Process</h2>
+            
+            <!-- Workflow Toggle -->
+            <div class="workflow-toggle-container">
+                <div class="workflow-toggle">
+                    <button class="toggle-btn active" onclick="showWorkflow('generator')">
+                        🎬 Lottie Generator
+                    </button>
+                    <button class="toggle-btn" onclick="showWorkflow('previewer')">
+                        👁️ Lottie Previewer
+                    </button>
+                </div>
+            </div>
+
+            <div class="workflow-diagram" id="generator-workflow">
+                <!-- Upload Section -->
+                <div class="workflow-step start-step">
+                    <div class="step-icon">📁</div>
+                    <div class="step-content">
+                        <h4>Upload Video File</h4>
+                        <p>Supported: MP4, WebM, MOV, AVI</p>
+                        <p>Max Size: 50MB</p>
+                    </div>
+            </div>
+
+                <div class="workflow-arrow">↓</div>
+
+                <!-- File Check Section -->
+                <div class="workflow-decision">
+                    <div class="decision-icon">📏</div>
+                    <div class="decision-content">
+                        <h4>File Size Check</h4>
+                        <p>Maximum: 50MB</p>
+                    </div>
+                </div>
+
+                <!-- Error and Success Branches -->
+                <div class="workflow-branches">
+                    <div class="branch-container">
+                        <div class="branch-arrow error-arrow">
+                            <span class="arrow-label">&gt; 50MB</span>
+                            ↘
+                        </div>
+                        <div class="workflow-step error-step">
+                            <div class="step-icon">❌</div>
+                            <div class="step-content">
+                                <h4>Error</h4>
+                                <p>File Too Large</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="branch-container">
+                        <div class="branch-arrow success-arrow">
+                            <span class="arrow-label">≤ 50MB</span>
+                            ↙
+                        </div>
+                        <div class="workflow-step success-step">
+                            <div class="step-icon">✅</div>
+                            <div class="step-content">
+                                <h4>File Accepted</h4>
+                                <p>Ready for processing</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="workflow-arrow">↓</div>
+
+                <!-- Configuration Section -->
+                <div class="workflow-step config-step">
+                    <div class="step-icon">⚙️</div>
+                    <div class="step-content">
+                        <h4>Configure Parameters</h4>
+                        <p>Auto-filled with smart defaults</p>
+                    </div>
+                </div>
+
+                <!-- Parameter Grid -->
+                <div class="parameter-grid">
+                    <div class="param-item">
+                        <div class="param-icon">📐</div>
+                        <div class="param-content">
+                            <strong>Width (px)</strong>
+                            <span class="param-default">Default: Video width or 960</span>
+                            <span class="param-range">Range: 1-2000 px</span>
+                        </div>
+                    </div>
+                    <div class="param-item">
+                        <div class="param-icon">📏</div>
+                        <div class="param-content">
+                            <strong>Height (px)</strong>
+                            <span class="param-default">Default: Video height or 408</span>
+                            <span class="param-range">Range: 1-2000 px</span>
+                        </div>
+                    </div>
+                    <div class="param-item">
+                        <div class="param-icon">🎬</div>
+                        <div class="param-content">
+                            <strong>Frame Rate (FPS)</strong>
+                            <span class="param-default">Default: 15 FPS</span>
+                            <span class="param-range">Range: 1-60 FPS</span>
+                        </div>
+                    </div>
+                    <div class="param-item">
+                        <div class="param-icon">▶️</div>
+                        <div class="param-content">
+                            <strong>Start Time (seconds)</strong>
+                            <span class="param-default">Default: 0 seconds</span>
+                            <span class="param-range">Range: 0 to video length</span>
+                        </div>
+                    </div>
+                    <div class="param-item">
+                        <div class="param-icon">⏹️</div>
+                        <div class="param-content">
+                            <strong>End Time (seconds)</strong>
+                            <span class="param-default">Default: Video duration</span>
+                            <span class="param-range">Range: 0 to video length</span>
+                        </div>
+                    </div>
+                    <div class="param-item">
+                        <div class="param-icon">🎨</div>
+                        <div class="param-content">
+                            <strong>Quality (0.1 - 1.0)</strong>
+                            <span class="param-default">Default: 0.8</span>
+                            <span class="param-range">Range: 0.1 - 1.0</span>
+                        </div>
+                    </div>
+                    <div class="param-item">
+                        <div class="param-icon">🔄</div>
+                        <div class="param-content">
+                            <strong>Loop Animation</strong>
+                            <span class="param-default">Default: Yes (Loop)</span>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="workflow-arrow">↓</div>
+
+                <!-- Generation Process -->
+                <div class="workflow-step generate-step">
+                    <div class="step-icon">🚀</div>
+                    <div class="step-content">
+                        <h4>Generate Lottie</h4>
+                        <p>Start conversion process</p>
+                    </div>
+                </div>
+
+                <!-- Processing Steps -->
+                <div class="processing-steps">
+                    <div class="process-step">
+                        <div class="process-icon">🎞️</div>
+                        <div class="process-content">
+                            <strong>Frame Extraction</strong>
+                            <span>Canvas processing</span>
+                        </div>
+                        <div class="process-arrow">→</div>
+                    </div>
+                    <div class="process-step">
+                        <div class="process-icon">📄</div>
+                        <div class="process-content">
+                            <strong>JSON Creation</strong>
+                            <span>Frame sequence</span>
+                        </div>
+                        <div class="process-arrow">→</div>
+                    </div>
+                    <div class="process-step">
+                        <div class="process-icon">👁️</div>
+                        <div class="process-content">
+                            <strong>Preview</strong>
+                            <span>Real-time playback</span>
+                        </div>
+                        <div class="process-arrow">→</div>
+                    </div>
+                    <div class="process-step final-step">
+                        <div class="process-icon">⬇️</div>
+                        <div class="process-content">
+                            <strong>Download</strong>
+                            <span>.json format</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lottie Previewer Workflow (Hidden by default) -->
+            <div class="workflow-diagram" id="previewer-workflow" style="display: none;">
+                <!-- Upload Lottie Section -->
+                <div class="workflow-step start-step">
+                    <div class="step-icon">📁</div>
+                    <div class="step-content">
+                        <h4>Upload Lottie File</h4>
+                        <p>Supported: .json </p>
+                        <p>Max Size: 50MB</p>
+                    </div>
+                </div>
+
+                <div class="workflow-arrow">↓</div>
+
+                <!-- File Validation -->
+                <div class="workflow-decision">
+                    <div class="decision-icon">🔍</div>
+                    <div class="decision-content">
+                        <h4>JSON Validation</h4>
+                        <p>Verify Lottie format</p>
+                    </div>
+                </div>
+
+                <!-- Error and Success Branches -->
+                <div class="workflow-branches">
+                    <div class="branch-container">
+                        <div class="branch-arrow error-arrow">
+                            <span class="arrow-label">Invalid</span>
+                            ↘
+                        </div>
+                        <div class="workflow-step error-step">
+                            <div class="step-icon">❌</div>
+                            <div class="step-content">
+                                <h4>Error</h4>
+                                <p>Invalid Lottie Format</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="branch-container">
+                        <div class="branch-arrow success-arrow">
+                            <span class="arrow-label">Valid</span>
+                            ↙
+                        </div>
+                        <div class="workflow-step success-step">
+                            <div class="step-icon">✅</div>
+                            <div class="step-content">
+                                <h4>File Accepted</h4>
+                                <p>Ready for preview</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="workflow-arrow">↓</div>
+
+                <!-- Preview Controls -->
+                <div class="workflow-step config-step">
+                    <div class="step-icon">🎮</div>
+                    <div class="step-content">
+                        <h4>Preview Controls</h4>
+                        <p>Interactive playback options</p>
+                    </div>
+                </div>
+
+                <!-- Control Options Grid -->
+                <div class="parameter-grid">
+                    <div class="param-item">
+                        <div class="param-icon">▶️</div>
+                        <div class="param-content">
+                            <strong>Auto Play Mode</strong>
+                            <span class="param-default">Continuous animation playback</span>
+                            <span class="param-range">Automatic looping</span>
+                        </div>
+                    </div>
+                    <div class="param-item">
+                        <div class="param-icon">🎯</div>
+                        <div class="param-content">
+                            <strong>Frame by Frame Mode</strong>
+                            <span class="param-default">Manual frame navigation</span>
+                            <span class="param-range">Navigate individual frames</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="workflow-arrow">↓</div>
+
+                <!-- Real-time Preview -->
+                <div class="workflow-step generate-step">
+                    <div class="step-icon">🎭</div>
+                    <div class="step-content">
+                        <h4>Real-time Preview</h4>
+                        <p>Interactive animation display</p>
+                    </div>
+                </div>
+
+                <!-- Preview Features -->
+                <div class="processing-steps">
+                    <div class="process-step">
+                        <div class="process-icon">🎬</div>
+                        <div class="process-content">
+                            <strong>Animation Render</strong>
+                            <span>Smooth playback display</span>
+                        </div>
+                        <div class="process-arrow">→</div>
+                    </div>
+                    <div class="process-step">
+                        <div class="process-icon">📊</div>
+                        <div class="process-content">
+                            <strong>Info Display</strong>
+                            <span>Size, duration, frame count</span>
+                        </div>
+                        <div class="process-arrow">→</div>
+                    </div>
+                    <div class="process-step final-step">
+                        <div class="process-icon">🎮</div>
+                        <div class="process-content">
+                            <strong>Mode Selection</strong>
+                            <span>Auto play or frame control</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <style>
+                /* Toggle Styles */
+                .workflow-toggle-container {
+                    text-align: center;
+                    margin-bottom: 2rem;
+                }
+
+                .workflow-toggle {
+                    display: inline-flex;
+                    background: var(--bg-secondary);
+                    border-radius: 25px;
+                    padding: 4px;
+                    border: 2px solid var(--border-color);
+                    box-shadow: var(--card-shadow);
+                }
+
+                .toggle-btn {
+                    padding: 0.75rem 1.5rem;
+                    border: none;
+                    background: transparent;
+                    color: var(--text-secondary);
+                    font-size: 0.9rem;
+                    font-weight: 500;
+                    border-radius: 20px;
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                    display: flex;
+                    align-items: center;
+                    gap: 0.5rem;
+                    min-width: 140px;
+                    justify-content: center;
+                }
+
+                .toggle-btn:hover {
+                    color: var(--text-primary);
+                    background: var(--card-bg);
+                }
+
+                .toggle-btn.active {
+                    background: #000000;
+                    color: white;
+                    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+                    transform: translateY(-1px);
+                }
+
+                [data-theme="dark"] .toggle-btn.active {
+                    background: #ffffff;
+                    color: #000000;
+                    box-shadow: 0 2px 8px rgba(255, 255, 255, 0.3);
+                }
+
+                .workflow-diagram {
+                    max-width: 900px;
+                    margin: 0 auto;
+                    padding: 2rem;
+                    background: var(--bg-primary);
+                    border-radius: 12px;
+                    box-shadow: var(--card-shadow);
+                    transition: all 0.3s ease;
+                }
+
+                .workflow-step {
+                    display: flex;
+                    align-items: center;
+                    padding: 1.5rem;
+                    background: var(--card-bg);
+                    border: 2px solid var(--border-color);
+                    border-radius: 12px;
+                    margin: 1rem 0;
+                    transition: all 0.3s ease;
+                    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+                }
+
+                .workflow-step:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+                }
+
+                .start-step {
+                    border-color: #000000;
+                    background: linear-gradient(135deg, #f5f5f5, var(--card-bg));
+                }
+
+                [data-theme="dark"] .start-step {
+                    border-color: #ffffff;
+                    background: linear-gradient(135deg, #2a2a2a, var(--card-bg));
+                }
+
+                .success-step {
+                    border-color: #28a745;
+                    background: linear-gradient(135deg, #e8f5e9, var(--card-bg));
+                }
+
+                .error-step {
+                    border-color: #dc3545;
+                    background: linear-gradient(135deg, #ffebee, var(--card-bg));
+                }
+
+                .config-step {
+                    border-color: #666666;
+                    background: linear-gradient(135deg, #f0f0f0, var(--card-bg));
+                }
+
+                [data-theme="dark"] .config-step {
+                    border-color: #aaaaaa;
+                    background: linear-gradient(135deg, #2d2d2d, var(--card-bg));
+                }
+
+                .generate-step {
+                    border-color: #000000;
+                    background: linear-gradient(135deg, #f8f8f8, var(--card-bg));
+                }
+
+                [data-theme="dark"] .generate-step {
+                    border-color: #ffffff;
+                    background: linear-gradient(135deg, #333333, var(--card-bg));
+                }
+
+                .workflow-decision {
+                    display: flex;
+                    align-items: center;
+                    padding: 1.5rem;
+                    background: linear-gradient(135deg, #f0f0f0, var(--card-bg));
+                    border: 2px solid #666666;
+                    border-radius: 50px;
+                    margin: 1rem auto;
+                    max-width: 300px;
+                    text-align: center;
+                }
+
+                [data-theme="dark"] .workflow-decision {
+                    background: linear-gradient(135deg, #2d2d2d, var(--card-bg));
+                    border: 2px solid #aaaaaa;
+                }
+
+                .step-icon,
+                .decision-icon,
+                .param-icon,
+                .process-icon {
+                    font-size: 2rem;
+                    margin-right: 1rem;
+                    flex-shrink: 0;
+                    display: flex;
+                    align-items: flex-start;
+                    justify-content: center;
+                    min-width: 2.5rem;
+                }
+
+                .step-content h4,
+                .decision-content h4 {
+                    margin: 0;
+                    color: var(--text-primary);
+                    font-size: 1.2rem;
+                    font-weight: 600;
+                }
+
+                .step-content p,
+                .decision-content p {
+                    margin: 0.25rem 0 0 0;
+                    color: var(--text-secondary);
+                    font-size: 0.9rem;
+                }
+
+                .workflow-arrow {
+                    text-align: center;
+                    font-size: 1.5rem;
+                    color: var(--text-secondary);
+                    margin: 0.5rem 0;
+                }
+
+                .workflow-branches {
+                    display: flex;
+                    justify-content: space-around;
+                    margin: 2rem 0;
+                    gap: 2rem;
+                }
+
+                .branch-container {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    flex: 1;
+                }
+
+                .branch-arrow {
+                    font-size: 1.5rem;
+                    margin-bottom: 1rem;
+                    position: relative;
+                }
+
+                .arrow-label {
+                    font-size: 0.8rem;
+                    position: absolute;
+                    top: -1.5rem;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: var(--card-bg);
+                    padding: 0.25rem 0.5rem;
+                    border-radius: 4px;
+                    border: 1px solid var(--border-color);
+                    white-space: nowrap;
+                }
+
+                .error-arrow {
+                    color: #dc3545;
+                }
+
+                .success-arrow {
+                    color: #28a745;
+                }
+
+                .parameter-grid {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                    gap: 1rem;
+                    margin: 2rem 0;
+                    padding: 1.5rem;
+                    background: var(--bg-secondary);
+                    border-radius: 12px;
+                    border: 1px solid var(--border-color);
+                }
+
+                .param-item {
+                    display: flex;
+                    align-items: flex-start;
+                    padding: 1rem;
+                    background: var(--card-bg);
+                    border-radius: 8px;
+                    border: 1px solid var(--border-color);
+                    min-height: 120px;
+                }
+
+                .param-content {
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: flex-start;
+                    flex: 1;
+                }
+
+                .param-content strong {
+                    font-size: 0.9rem;
+                    color: var(--text-primary);
+                    margin-bottom: 0.5rem;
+                    line-height: 1.2;
+                }
+
+                .param-content span {
+                    font-size: 0.75rem;
+                    margin-bottom: 0.15rem;
+                }
+
+                .param-default {
+                    color: var(--primary) !important;
+                    font-weight: 500;
+                }
+
+                .param-range {
+                    color: var(--text-secondary) !important;
+                    font-style: italic;
+                }
+
+                .processing-steps {
+                    display: flex;
+                    align-items: stretch;
+                    justify-content: center;
+                    flex-wrap: wrap;
+                    gap: 1rem;
+                    margin: 2rem 0;
+                    padding: 1.5rem;
+                    background: linear-gradient(135deg, var(--bg-secondary), var(--card-bg));
+                    border-radius: 12px;
+                    border: 1px solid var(--border-color);
+                }
+
+                .process-step {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    text-align: center;
+                    padding: 1.25rem;
+                    background: var(--card-bg);
+                    border-radius: 12px;
+                    border: 1px solid var(--border-color);
+                    min-width: 160px;
+                    max-width: 200px;
+                    min-height: 120px;
+                    transition: all 0.3s ease;
+                    flex: 1;
+                }
+
+                .process-step:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+                }
+
+                .final-step {
+                    border-color: #000000;
+                    background: linear-gradient(135deg, #f5f5f5, var(--card-bg));
+                }
+
+                [data-theme="dark"] .final-step {
+                    border-color: #ffffff;
+                    background: linear-gradient(135deg, #2a2a2a, var(--card-bg));
+                }
+
+                .process-content {
+                    margin-top: 0.75rem;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: center;
+                    flex: 1;
+                }
+
+                .process-content strong {
+                    display: block;
+                    font-size: 1rem;
+                    color: var(--text-primary);
+                    margin-bottom: 0.25rem;
+                    line-height: 1.3;
+                }
+
+                .process-content span {
+                    font-size: 0.85rem;
+                    color: var(--text-secondary);
+                    line-height: 1.4;
+                }
+
+                .process-arrow {
+                    font-size: 1.2rem;
+                    color: var(--text-secondary);
+                    margin: 0 0.5rem;
+                    align-self: center;
+                }
+
+                /* Responsive Design */
+                @media (max-width: 768px) {
+                    .header {
+                        padding: 0 16px;
+                        height: 48px;
+                    }
+
+                    .logo {
+                        font-size: 18px;
+                    }
+
+                    .container {
+                        padding: 1rem;
+                    }
+
+                    .page-title {
+                        font-size: 2.2rem;
+                        margin-bottom: 2rem;
+                    }
+
+                    .workflow-toggle {
+                        flex-direction: column;
+                        gap: 0.5rem;
+                    }
+
+                    .toggle-btn {
+                        width: 100%;
+                        min-width: auto;
+                    }
+
+                    .workflow-branches {
+                        flex-direction: column;
+                        gap: 1rem;
+                    }
+
+                    .parameter-grid {
+                        grid-template-columns: 1fr;
+                    }
+
+                    .processing-steps {
+                        flex-direction: column;
+                    }
+
+                    .process-arrow {
+                        transform: rotate(90deg);
+                        margin: 0.5rem 0;
+                    }
+
+                    .workflow-step {
+                        padding: 1rem;
+                    }
+
+                    .step-icon,
+                    .decision-icon {
+                        font-size: 1.5rem;
+                    }
+
+                    .faq-question {
+                        padding: 1rem 1.25rem;
+                        font-size: 1rem;
+                    }
+
+                    .faq-answer {
+                        padding: 1.5rem;
+                    }
+
+                    .section-title {
+                        font-size: 1.5rem;
+                    }
+
+                    .section-title:before,
+                    .section-title:after {
+                        max-width: 50px;
+                    }
+                }
+            </style>
+
+            <div class="tip-box">
+                Entire process happens in browser - no data is sent to any server.
+            </div>
+        </section>
+
+        <!-- General FAQ -->
+        <section class="faq-section">
+            <h2 class="section-title">FAQ</h2>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    What is a Lottie animation? <span>+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Lottie is a lightweight, scalable animation format based on JSON. It allows rendering of
+                        animations on web and mobile platforms using vector graphics.</p>
+                   
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    How does this tool work? <span>+</span>
+                </div>
+                                <div class="faq-answer">
+                    <p>This converter uses browser APIs to convert video files into Lottie animations through
+                        frame-by-frame extraction:</p>
+                    <ol>
+                        <li><strong>Extract frames:</strong> Captures individual frames from video at specified
+                            intervals</li>
+                        <li><strong>Process images:</strong> Converts each frame to optimized JPEG format</li>
+                        <li><strong>Generate JSON:</strong> Creates a Lottie-compatible JSON structure with frame
+                            sequences</li>
+                        <li><strong>Package animation:</strong> Combines all frames into a single downloadable file</li>
+                    </ol>
+                    
+                    <div class="warning-box">
+                        Traditional Lottie files are vector-based animations, typically exported from Adobe After
+                        Effects using Bodymovin. They are highly optimized, resolution-independent, and have very small
+                        file sizes because they rely on shape layers, paths, and keyframes—similar to SVG
+                        animations.<br>
+                        In contrast, this video2lottie converter generates frame-by-frame rasterized Lottie animations by
+                        extracting images from video frames and encoding them as image sequences inside a Lottie file.
+                        This method makes it easier to convert real videos into animations, but results in larger file
+                        sizes and resolution dependence, as each frame is stored as an embedded image rather than a
+                        vector shape.
+                    </div>
+                    
+                    <h4 style="margin-top: 1.5rem; color: var(--primary);">Vector vs Raster Lottie Comparison:</h4>
+                    <table class="parameter-table" style="margin-top: 1rem;">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Vector-based Lottie</th>
+                                <th>Raster-based Lottie (This Tool)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>File Size</strong></td>
+                                <td>Very small (few KBs)</td>
+                                <td>Larger (MBs depending on settings)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Quality</strong></td>
+                                <td>Infinitely scalable, always crisp</td>
+                                <td>Fixed resolution, may pixelate when scaled</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Creation</strong></td>
+                                <td>Requires After Effects + Bodymovin</td>
+                                <td>Simple - just upload video file</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Content Type</strong></td>
+                                <td>Best for graphics, icons, simple animations</td>
+                                <td>Perfect for real footage, complex scenes</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Performance</strong></td>
+                                <td>Excellent - smooth playback</td>
+                                <td>Good - may vary with file size</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    What video formats are supported? <span>+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>File Type Supported: MP4, WebM, MOV, AVI</p>
+                    <p>File Size Limit: Maximum file size is 50MB.</p>
+                    
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    What does "Loop Animation" option do and when should I use it? <span>+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>The "Loop Animation" option controls how your Lottie animation behaves when it reaches the final
+                        frame:</p>
+
+                    <h4 style="margin-top: 1rem; color: var(--primary);">Loop Animation = Yes (Default):</h4>
+                    <ul style="margin-left: 1rem; margin-top: 0.5rem;">
+                        <li>Animation loops continuously (plays over and over)</li>
+                        <li>When the last frame is reached, it immediately jumps back to the first frame</li>
+                        <li>Creates an infinite loop effect</li>
+
+                    </ul>
+
+                    <h4 style="margin-top: 1rem; color: var(--primary);">Loop Animation = No:</h4>
+                    <ul style="margin-left: 1rem; margin-top: 0.5rem;">
+                        <li>Animation plays once and stops at the last frame</li>
+                        <li>The final frame remains visible on screen for extended time</li>
+                        <li>Appears to have no looping behavior</li>
+
+                    </ul>
+
+                    <div class="tip-box" style="margin-top: 1rem;">
+
+                        When "Loop Animation" is set to No, the animation extends to 5000 total frames while keeping
+                        your original video frames at the beginning. The last frame is duplicated to fill the remaining
+                        frames, creating the illusion of a stopped animation.
+                    </div>
+
+                    <h4 style="margin-top: 1.5rem; color: var(--primary);">Example :</h4>
+                    <div
+                        style="background: var(--bg-secondary); padding: 1rem; border-radius: 6px; margin-top: 0.5rem;">
+                        <p><strong>Scenario:</strong> 2 sec animation created at 15 FPS</p>
+
+                        <table style="width: 100%; margin-top: 1rem; border-collapse: collapse;">
+                            <tr style="background: var(--bg-primary);">
+                                <td style="padding: 0.5rem; border: 1px solid var(--border-color); font-weight: bold;">
+                                    Loop Animation (YES)</td>
+                                <td style="padding: 0.5rem; border: 1px solid var(--border-color);">
+                                    Frames Generated: 30<br>
+                                    FPS: 15<br>
+                                    Duration: 30/15 = 2 sec <br>
+                                    <strong>Animation will loop every 2 seconds</strong>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 0.5rem; border: 1px solid var(--border-color); font-weight: bold;">
+                                    Loop Animation (NO)</td>
+                                <td style="padding: 0.5rem; border: 1px solid var(--border-color);">
+                                    Frames Generated: 5000<br>
+                                    FPS: 15<br>
+                                    Duration: 5000/15 ≈ 333 seconds<br>
+                                    2 seconds main animation + 331 seconds showing last frame<br>
+                                    <strong> Animation will loop every 333 seconds</strong>
+                                </td>
+                            </tr>
+                        </table>
+
+
+                    </div>
+
+
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    Need Support or Have Questions? <span>+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>This is an open-source tool for converting videos to Lottie animations.</p>
+                    <p style="margin-top: 1rem;">For issues, feature requests, or contributions, please visit the <a href="https://github.com/Shubhamkrjha/video2lottie" target="_blank" style="color: var(--primary); font-weight: 500;">GitHub repository</a>.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // FAQ Toggle
+        function toggleFaq(element) {
+            const answer = element.nextElementSibling;
+            const icon = element.querySelector('span');
+            
+            if (answer.classList.contains('active')) {
+                answer.classList.remove('active');
+                icon.textContent = '+';
+            } else {
+                // Close all other FAQs
+                document.querySelectorAll('.faq-answer.active').forEach(item => {
+                    item.classList.remove('active');
+                    item.previousElementSibling.querySelector('span').textContent = '+';
+                });
+                
+                answer.classList.add('active');
+                icon.textContent = '−';
+            }
+        }
+
+        // Close hamburger when clicking outside
+        document.addEventListener('click', function (event) {
+            const hamburger = document.getElementById('hamburger');
+            const navMenu = document.getElementById('navMenu');
+            const navContainer = document.querySelector('.nav-container');
+            
+            if (navContainer && !navContainer.contains(event.target)) {
+                hamburger.classList.remove('active');
+                navMenu.classList.remove('active');
+            }
+        });
+
+        // Navigation Toggle
+        function toggleNav() {
+            const hamburger = document.getElementById('hamburger');
+            const navMenu = document.getElementById('navMenu');
+            
+            hamburger.classList.toggle('active');
+            navMenu.classList.toggle('active');
+        }
+
+        // Detect system theme preference
+        function getSystemTheme() {
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                return 'dark';
+            }
+            return 'light';
+        }
+
+        // Initialize theme based on system preference
+        let currentTheme = getSystemTheme();
+
+        // Listen for system theme changes
+        if (window.matchMedia) {
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
+                currentTheme = e.matches ? 'dark' : 'light';
+                document.body.setAttribute('data-theme', currentTheme);
+                document.getElementById('theme-text').textContent = currentTheme === 'light' ? 'Dark Mode' : 'Light Mode';
+            });
+        }
+
+        // Theme Toggle
+        function toggleTheme() {
+            const body = document.body;
+            const themeText = document.getElementById('theme-text');
+            
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            
+            if (currentTheme === 'dark') {
+                body.setAttribute('data-theme', 'dark');
+                themeText.textContent = 'Light Mode';
+            } else {
+                body.removeAttribute('data-theme');
+                themeText.textContent = 'Dark Mode';
+            }
+        }
+
+        // Initialize theme on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            if (currentTheme === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+                document.getElementById('theme-text').textContent = 'Light Mode';
+            } else {
+                document.getElementById('theme-text').textContent = 'Dark Mode';
+            }
+        });
+
+        // Workflow Toggle Function
+        function showWorkflow(type) {
+            const generatorWorkflow = document.getElementById('generator-workflow');
+            const previewerWorkflow = document.getElementById('previewer-workflow');
+            const toggleButtons = document.querySelectorAll('.toggle-btn');
+
+            // Remove active class from all buttons
+            toggleButtons.forEach(btn => btn.classList.remove('active'));
+
+            if (type === 'generator') {
+                generatorWorkflow.style.display = 'block';
+                previewerWorkflow.style.display = 'none';
+                document.querySelector('[onclick="showWorkflow(\'generator\')"]').classList.add('active');
+            } else if (type === 'previewer') {
+                generatorWorkflow.style.display = 'none';
+                previewerWorkflow.style.display = 'block';
+                document.querySelector('[onclick="showWorkflow(\'previewer\')"]').classList.add('active');
+            }
+        }
+    </script>
+</body>
+
+</html> 

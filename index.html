@@ -1,0 +1,3266 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video2Lottie</title>
+
+    <!-- Enhanced Cache Control -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, private, max-age=0">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta name="version" content="v1.0">
+    <meta name="last-modified" content="2025-07-31T22:00:00Z">
+    
+    <!-- Force cache bypass on repeat visits -->
+    <script>
+        // Add version check in localStorage with error handling
+        try {
+            const CURRENT_VERSION = 'v1.0';  // Also change metadata version
+            
+            if (typeof(Storage) !== "undefined" && localStorage) {
+                const storedVersion = localStorage.getItem('video2lottie_version');
+                
+                if (storedVersion === CURRENT_VERSION) {
+                    // Exact match - no reload needed
+                   
+                } else {
+                    // All other cases: reload 
+                    localStorage.setItem('video2lottie_version', CURRENT_VERSION);
+                    location.reload(true);
+                }
+            } else {
+                // localStorage unavailable - reload 
+                location.reload(true);
+            }
+        } catch (error) {
+            // Any error - reload 
+            location.reload(true);
+        }
+    </script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Light Mode Colors */
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-tertiary: #e9ecef;
+            --text-primary: #212529;
+            --text-secondary: #6c757d;
+            --text-muted: #adb5bd;
+            --border-color: #dee2e6;
+            --card-bg: #ffffff;
+            --input-bg: #ffffff;
+            --button-primary: #0d6efd;
+            --button-primary-hover: #0b5ed7;
+            --button-secondary: #6c757d;
+            --button-secondary-hover: #5c636a;
+            --success: #198754;
+            --danger: #dc3545;
+            --warning: #fd7e14;
+            --info: #0dcaf0;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --shadow-lg: rgba(0, 0, 0, 0.15);
+        }
+
+        [data-theme="dark"] {
+        /* Dark Mode Colors */
+            --bg-primary: rgb(24, 24, 24);
+            --bg-secondary: rgb(35, 35, 35);
+            --bg-tertiary: rgb(44, 44, 44);
+            --text-primary: rgb(240, 240, 240);
+            --text-secondary: rgb(187, 187, 187);
+            --text-muted: rgb(136, 136, 136);
+            --border-color: rgb(64, 64, 64);
+            --card-bg: rgb(35, 35, 35);
+            --input-bg: rgb(35, 35, 35);
+            --button-primary: rgb(0, 0, 0);
+            --button-primary-hover: rgb(0, 0, 0);
+            --button-secondary: rgb(0, 0, 0);
+            --button-secondary-hover: rgb(0, 0, 0);
+            --success: #198754;
+            --danger: #dc3545;
+            --warning: #fd7e14;
+            --info: #0dcaf0;
+            --shadow: rgba(0, 0, 0, 0.3);
+            --shadow-lg: rgba(0, 0, 0, 0.5);
+        }
+        
+        /* Dark Mode - Body */
+        [data-theme="dark"] body {
+            background: rgb(24, 24, 24);
+            color: rgb(240, 240, 240);
+        }
+        
+        /* Dark Mode - Header */
+        [data-theme="dark"] .header {
+            background-color: #222;
+            color: #eee;
+            border-bottom-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        [data-theme="dark"] .logo {
+            color: rgb(240, 240, 240);
+        }
+        
+        /* Dark Mode - Cards */
+        [data-theme="dark"] .card {
+            background: rgb(35, 35, 35);
+            color: rgb(240, 240, 240);
+            border-color: rgb(64, 64, 64);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        
+        [data-theme="dark"] .card-title {
+            color: rgb(240, 240, 240);
+        }
+        
+        /* Dark Mode - Buttons (keep black) */
+        [data-theme="dark"] .btn,
+        [data-theme="dark"] .btn-primary,
+        [data-theme="dark"] .btn-secondary,
+        [data-theme="dark"] .btn-success {
+            background-color: rgb(0, 0, 0);
+            color: rgb(255, 255, 255);
+        }
+        
+        [data-theme="dark"] .mode-selector-header {
+            background: transparent;
+            color: rgb(255, 255, 255);
+            border: none;
+        }
+
+        body {
+            font-family: system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif;
+            background: #FFFFFF;
+            color: black;
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Styles */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background-color: rgb(255, 255, 255);
+            color: rgb(0, 0, 0);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            padding: 0 24px;
+            height: 50px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+        }
+
+        .header-content {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 100%;
+            position: relative;
+        }
+
+        .logo {
+            flex-shrink: 0;
+            margin-right: auto;
+            font-family: system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif;
+            line-height: 24px;
+            font-size: 20px;
+            font-weight: 700;
+            color: rgb(0, 0, 0);
+        }
+
+        .header-center {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex: 1;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .mode-selector-header {
+            padding: 0;
+            background: transparent;
+            border: none;
+            color: rgb(0, 0, 0);
+            font-size: 30px;
+            font-weight: 900;
+            cursor: pointer;
+            min-width: 280px;
+            text-align: center;
+            font-family: system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif;
+            line-height: 28px;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+
+        .mode-selector-header:focus {
+            outline: none;
+        }
+
+        .nav-container {
+            position: relative;
+        }
+
+        .hamburger {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            padding: 0.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .hamburger span {
+            width: 24px;
+            height: 3px;
+            background: rgb(0, 0, 0);
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+        
+        [data-theme="dark"] .hamburger span {
+            background: rgb(255, 255, 255);
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -6px);
+        }
+
+        .nav-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: rgb(255, 255, 255);
+            border: 1px solid rgba(0, 0, 0, 0.12);
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            min-width: 200px;
+            padding: 0.5rem 0;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+        }
+
+        .nav-menu.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .nav-item {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: rgb(0, 0, 0);
+            text-decoration: none;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-family: system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif;
+        }
+
+        .nav-item:hover {
+            background: rgba(0, 0, 0, 0.08);
+        }
+        
+        /* Dark mode nav menu */
+        [data-theme="dark"] .nav-menu {
+            background: #1a1a1a;
+            border-color: #333;
+        }
+        
+        [data-theme="dark"] .nav-item {
+            color: #eee;
+        }
+        
+        [data-theme="dark"] .nav-item:hover {
+            background: #333;
+        }
+
+        .theme-toggle {
+            background: none;
+            color: rgb(0, 0, 0);
+            border: none;
+            padding: 0.75rem 1rem;
+            text-align: left;
+            width: 100%;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            font-family: system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(0, 0, 0, 0.08);
+        }
+        
+        [data-theme="dark"] .theme-toggle {
+            color: #eee;
+        }
+        
+        [data-theme="dark"] .theme-toggle:hover {
+            background: #333;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 90vw;
+            width: 90%;
+            margin: 0 auto;
+            padding: 2rem;
+            flex: 1;
+        }
+
+
+
+        /* Card Styles */
+        .card {
+            border: 1px solid rgb(235, 235, 235);
+            border-radius: 12px;
+            padding: 24px;
+            background-color: rgb(255, 255, 255);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            overflow: visible;
+            width: 100%;
+        }
+
+        .card-header {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgb(235, 235, 235);
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 24px;
+            color: rgb(29, 29, 31);
+            margin-bottom: 0.5rem;
+            font-family: system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif;
+        }
+
+        .card-subtitle {
+            color: rgb(107, 114, 126);
+            font-size: 14px;
+        }
+
+        /* Form Styles */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--button-primary);
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+        }
+
+        .form-input:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background-color: var(--bg-tertiary);
+        }
+
+        /* Error state for invalid inputs */
+        .form-input.error {
+            border-color: #dc143c;
+            box-shadow: 0 0 0 3px rgba(220, 20, 60, 0.1);
+            animation: shake 1s ease-in-out;
+        }
+
+        /* Shake animation */
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            10%,
+            30%,
+            50%,
+            70%,
+            90% {
+                transform: translateX(-5px);
+            }
+
+            20%,
+            40%,
+            60%,
+            80% {
+                transform: translateX(5px);
+            }
+        }
+
+        .file-upload {
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 4rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .file-upload:hover {
+            border-color: rgb(0, 0, 0);
+            background: var(--bg-secondary);
+        }
+
+        .file-upload.dragover {
+            border-color: rgb(0, 0, 0);
+            background: rgba(0, 0, 0, 0.05);
+        }
+        
+        [data-theme="dark"] .file-upload:hover {
+            border-color: rgb(255, 255, 255);
+            background: var(--bg-secondary);
+        }
+        
+        [data-theme="dark"] .file-upload.dragover {
+            border-color: rgb(255, 255, 255);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Button Styles */
+        .btn {
+            display: inline-flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            border-width: 0px;
+            border-style: none;
+            outline: none;
+            box-sizing: border-box;
+            box-shadow: none;
+            text-decoration: none;
+            appearance: none;
+            cursor: pointer;
+            margin: 0px;
+            font-family: system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 16px;
+            border-radius: 8px;
+            padding: 10px 12px;
+            white-space: nowrap;
+            user-select: none;
+            color: rgb(255, 255, 255);
+            background-color: rgb(0, 0, 0);
+        }
+
+        .btn-primary {
+            color: rgb(255, 255, 255);
+            background-color: rgb(0, 0, 0);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .btn-secondary {
+            color: rgb(255, 255, 255);
+            background-color: rgb(0, 0, 0);
+        }
+
+        .btn-secondary:hover {
+            opacity: 0.9;
+        }
+
+        .btn-success {
+            color: rgb(255, 255, 255);
+            background-color: rgb(0, 0, 0);
+        }
+
+        .btn-success:hover {
+            opacity: 0.9;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Progress Bar */
+        .progress {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: rgb(0, 0, 0);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        [data-theme="dark"] .progress-bar {
+            background: rgb(255, 255, 255);
+        }
+
+        /* Preview Panels */
+        .preview-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .preview-panel {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .preview-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .video-preview,
+        .lottie-preview {
+            width: 100%;
+            border-radius: 6px;
+            background: var(--bg-secondary);
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .lottie-preview canvas,
+        .lottie-preview img {
+            display: block;
+            margin: 0 auto;
+        }
+
+        /* Metadata Display */
+        .metadata-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .metadata-item {
+            background: var(--bg-secondary);
+            padding: 1rem;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .metadata-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.25rem;
+            font-weight: 600;
+        }
+
+        .metadata-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+
+
+        /* Alerts */
+        .alert {
+            padding: 1rem;
+            border-radius: 6px;
+            margin: 1rem 0;
+            border-left: 4px solid;
+        }
+
+        .alert-success {
+            background: rgba(25, 135, 84, 0.1);
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .alert-danger {
+            background: rgba(220, 53, 69, 0.1);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .alert-warning {
+            background: rgba(253, 126, 20, 0.1);
+            border-color: var(--warning);
+            color: var(--warning);
+        }
+
+        /* Validation Feedback */
+        .validation-feedback {
+            background: rgba(220, 53, 69, 0.1);
+            border: 1px solid var(--danger);
+            border-radius: 6px;
+            padding: 0.75rem 1rem;
+            margin: 1rem 0;
+            color: var(--danger);
+            font-size: 0.9rem;
+            text-align: center;
+            border-left: 4px solid var(--danger);
+        }
+
+        .validation-feedback.hidden {
+            display: none;
+        }
+
+        /* Parameter Tooltips */
+        .tooltip-container {
+            position: relative;
+            display: inline-block;
+            margin-left: 0.5rem;
+        }
+
+        .tooltip-trigger {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--text-secondary);
+            color: var(--bg-primary);
+            font-size: 12px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: help;
+            transition: all 0.3s ease;
+        }
+
+        .tooltip-trigger:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .tooltip-content {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--card-bg);
+            color: var(--text-primary);
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px var(--shadow-lg);
+            border: 1px solid var(--border-color);
+            font-size: 0.875rem;
+            line-height: 1.4;
+            white-space: normal;
+            min-width: 280px;
+            max-width: 350px;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(-50%) translateY(-5px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .tooltip-content::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 5px solid transparent;
+            border-top-color: var(--card-bg);
+        }
+
+        .tooltip-container:hover .tooltip-content {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Frame Slider */
+        .frame-slider-container {
+            margin: 1rem 0;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .slider-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .slider-label {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .playback-toggle {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .toggle-btn {
+            padding: 0.4rem 0.8rem;
+            border: 2px solid var(--text-primary);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-btn:hover {
+            background: var(--bg-secondary);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .toggle-btn.active {
+            background: var(--text-primary);
+            color: var(--bg-primary);
+            border: 3px solid var(--text-primary);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .frame-slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: var(--border-color);
+            outline: none;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+            -webkit-appearance: none;
+            appearance: none;
+            border: 1px solid var(--border-color);
+        }
+
+        .frame-slider:hover {
+            opacity: 1;
+        }
+
+        .frame-slider:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .frame-slider:disabled::-webkit-slider-thumb {
+            cursor: not-allowed;
+            background: var(--text-secondary);
+            border-color: var(--border-color);
+        }
+
+        .frame-slider:disabled::-moz-range-thumb {
+            cursor: not-allowed;
+            background: var(--text-secondary);
+            border-color: var(--border-color);
+        }
+
+        .frame-slider:disabled::-webkit-slider-track {
+            background: var(--bg-primary);
+            opacity: 0.6;
+        }
+
+        .frame-slider:disabled::-moz-range-track {
+            background: var(--bg-primary);
+            opacity: 0.6;
+        }
+
+        .frame-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--text-primary);
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+            border: 2px solid var(--bg-primary);
+        }
+
+        .frame-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--text-primary);
+            cursor: pointer;
+            border: 2px solid var(--bg-primary);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .frame-slider::-webkit-slider-track {
+            height: 8px;
+            border-radius: 4px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .frame-slider::-moz-range-track {
+            height: 8px;
+            border-radius: 4px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid var(--border-color);
+            margin-top: auto;
+            background: var(--bg-primary);
+            width: 100%;
+        }
+
+        .footer-link {
+            color: #0066cc;
+            text-decoration: none;
+            font-weight: 500;
+            font-family: system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif;
+        }
+
+        .footer-link:hover {
+            text-decoration: underline;
+            color: #0052a3;
+        }
+        
+        [data-theme="dark"] .footer-link {
+            color: #4d9fff;
+        }
+        
+        [data-theme="dark"] .footer-link:hover {
+            color: #80b3ff;
+        }
+        
+        [data-theme="dark"] .footer {
+            border-top-color: rgb(64, 64, 64);
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--button-primary);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                padding: 0 1rem;
+            }
+
+            .mode-selector-header {
+                min-width: 200px;
+                font-size: 20px;
+                padding: 0;
+            }
+
+            .logo {
+                font-size: 16px;
+            }
+
+            .container {
+                max-width: 95vw;
+                width: 95%;
+                padding: 1rem;
+            }
+
+            .preview-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Validation Popup Styles */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        .popup-content {
+            background: rgb(255, 255, 255);
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgb(235, 235, 235);
+        }
+
+        .popup-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgb(235, 235, 235);
+        }
+
+        .popup-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: rgb(0, 0, 0);
+            margin-bottom: 0.5rem;
+            font-family: system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif;
+        }
+
+        .popup-subtitle {
+            color: rgb(107, 114, 126);
+            font-size: 14px;
+            font-family: system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif;
+        }
+        
+        [data-theme="dark"] .popup-content {
+            background: rgb(35, 35, 35);
+            border-color: rgb(64, 64, 64);
+        }
+        
+        [data-theme="dark"] .popup-header {
+            border-bottom-color: rgb(64, 64, 64);
+        }
+        
+        [data-theme="dark"] .popup-title {
+            color: rgb(240, 240, 240);
+        }
+        
+        [data-theme="dark"] .popup-subtitle {
+            color: rgb(187, 187, 187);
+        }
+
+        .validation-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            border: 1px solid rgb(235, 235, 235);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .validation-table th,
+        .validation-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgb(235, 235, 235);
+            font-family: system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif;
+        }
+
+        .validation-table th {
+            background: rgb(255, 255, 255);
+            font-weight: 600;
+            color: rgb(0, 0, 0);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .validation-table td {
+            color: rgb(51, 51, 51);
+            font-size: 14px;
+        }
+
+        .validation-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        [data-theme="dark"] .validation-table {
+            border-color: rgb(64, 64, 64);
+        }
+        
+        [data-theme="dark"] .validation-table th,
+        [data-theme="dark"] .validation-table td {
+            border-bottom-color: rgb(64, 64, 64);
+        }
+        
+        [data-theme="dark"] .validation-table th {
+            background: rgb(44, 44, 44);
+            color: rgb(240, 240, 240);
+        }
+        
+        [data-theme="dark"] .validation-table td {
+            color: rgb(240, 240, 240);
+        }
+
+        .popup-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+        }
+
+        .popup-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            min-width: 100px;
+            font-family: system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif;
+        }
+
+        .popup-btn-primary {
+            background: #198754;
+            color: rgb(255, 255, 255);
+        }
+
+        .popup-btn-primary:hover {
+            background: #157347;
+        }
+
+        .popup-btn-secondary {
+            background: #dc3545;
+            color: rgb(255, 255, 255);
+        }
+
+        .popup-btn-secondary:hover {
+            background: #bb2d3b;
+        }
+
+        /* Mobile Warning Overlay */
+        .mobile-warning {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0d0d0d;
+            color: #f2f2f2;
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .mobile-warning h1 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: #f2f2f2;
+        }
+
+        .mobile-warning p {
+            font-size: 1rem;
+            opacity: 0.8;
+            line-height: 1.5;
+            max-width: 90%;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-warning {
+                display: flex;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Mobile Warning Overlay -->
+    <div class="mobile-warning">
+        <main>
+            <h1>Video2Lottie</h1>
+            <p>This tool is not optimised for mobile viewing.<br>
+                Please open on your Computer or enable desktop mode in mobile browser.</p>
+        </main>
+    </div>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                Video2Lottie
+            </div>
+            <div class="header-center">
+                <select class="mode-selector-header" id="modeSelector" onchange="switchMode()">
+                    <option value="generator">Video To Lottie Generator</option>
+                    <option value="previewer">Lottie Previewer</option>
+                </select>
+            </div>
+            <div class="nav-container">
+                <button class="hamburger" id="hamburger" onclick="toggleNav()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <nav class="nav-menu" id="navMenu">
+                    <button class="nav-item theme-toggle" onclick="toggleTheme()">
+                        <span id="theme-text"> Dark Mode</span>
+                    </button>
+                    <a href="faq.html" target="_blank" class="nav-item">FAQ</a>
+                    <a href="https://github.com/Shubhamkrjha/video2lottie" target="_blank" class="nav-item">GitHub</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+
+        <!-- Video to Lottie Generator -->
+        <div id="generatorMode">
+            <!-- File Upload Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Upload Video File</h2>
+
+                </div>
+                <div class="file-upload" id="videoUpload" onclick="document.getElementById('videoFile').click()">
+                    <input type="file" id="videoFile" accept="video/*" style="display: none;">
+                    <div id="uploadText">
+                        <p>Drop your video file here or click to browse</p>
+                        <p style="font-size: 0.9rem; color: var(--text-muted);">Supported formats: MP4, WebM, MOV</p>
+                        <p style="font-size: 0.9rem; color: var(--text-muted);">Max Size: 50MB</p>
+                    </div>
+                </div>
+                <div id="fileSizeWarning" class="alert alert-warning hidden">
+                    ⚠️ File size is larger than 10MB. This may result in larger Lottie files and longer processing times.
+                </div>
+
+                <!-- File size error feedback (appears below upload, outside parameters) -->
+                <div id="uploadValidationError" class="validation-feedback hidden" style="margin-top: 1rem;"></div>
+            </div>
+
+            <!-- Options Section -->
+            <div class="card hidden" id="conversionSettings">
+                <div class="card-header">
+                    <h2 class="card-title">Conversion Settings</h2>
+                    <p class="card-subtitle">Configure the output parameters for your Lottie animation</p>
+                </div>
+                <div class="form-grid">
+                    <div>
+                        <div class="form-group">
+                            <label class="form-label">
+                                Width (px)
+                                <div class="tooltip-container">
+                                    <div class="tooltip-trigger">?</div>
+                                    <div class="tooltip-content">
+                                        Output width in pixels. Auto set to file width. Larger values may result in
+                                        bigger file sizes.
+                                    </div>
+                                </div>
+                            </label>
+                            <input type="number" id="width" class="form-input" value="960" min="1" max="2000" step="1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">
+                                Height (px)
+                                <div class="tooltip-container">
+                                    <div class="tooltip-trigger">?</div>
+                                    <div class="tooltip-content">
+                                        Output height in pixels. Auto set to file height. Larger values may result in
+                                        bigger file sizes.
+                                    </div>
+                                </div>
+                            </label>
+                            <input type="number" id="height" class="form-input" value="408" min="1" max="2000" step="1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">
+                                Frame Rate (FPS)
+                                <div class="tooltip-container">
+                                    <div class="tooltip-trigger">?</div>
+                                    <div class="tooltip-content">
+                                        Frames per second.Auto set to 15. Higher FPS creates smoother animation but
+                                        larger file sizes. 12-20 FPS is recommended.
+                                    </div>
+                                </div>
+                            </label>
+                            <input type="number" id="fps" class="form-input" value="15" min="1" max="60">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">
+                                Loop Animation
+                                <div class="tooltip-container">
+                                    <div class="tooltip-trigger">?</div>
+                                    <div class="tooltip-content">
+                                        Controls whether animation repeats continuously. Check FAQ page for more
+                                        details.
+                                    </div>
+                                </div>
+                            </label>
+                            <select id="Loop" class="form-input">
+                                <option value="yes" selected>Yes</option>
+                                <option value="no">No</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="form-group">
+                            <label class="form-label">
+                                Start Time (seconds)
+                                <div class="tooltip-container">
+                                    <div class="tooltip-trigger">?</div>
+                                    <div class="tooltip-content">
+                                        When to start extracting frames from the video. Auto set to 0. Use this to skip
+                                        unwanted beginning portions.
+                                    </div>
+                                </div>
+                            </label>
+                            <input type="number" id="startTime" class="form-input" value="0" min="0" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">
+                                End Time (seconds)
+                                <div class="tooltip-container">
+                                    <div class="tooltip-trigger">?</div>
+                                    <div class="tooltip-content">
+                                        When to stop extracting frames from the video. Auto set to video duration.
+                                    </div>
+                                </div>
+                            </label>
+                            <input type="number" id="endTime" class="form-input" value="0" min="0" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">
+                                Quality (0.1 - 1.0)
+                                <div class="tooltip-container">
+                                    <div class="tooltip-trigger">?</div>
+                                    <div class="tooltip-content">
+                                        WebP compression quality for each frame. Auto set to 0.8. Higher values improve
+                                        frame clarity but increase file size. 0.5-0.8 recommended.
+                                    </div>
+                                </div>
+                            </label>
+                            <input type="number" id="quality" class="form-input" value="0.8" min="0.1" max="1"
+                                step="0.01">
+                        </div>
+                    </div>
+                </div>
+                <div style="text-align: center;">
+                    <button class="btn btn-primary" id="generateBtn" onclick="generateLottie()" disabled>
+                        <span id="generateText">Generate Lottie File</span>
+                        <div id="generateSpinner" class="spinner hidden"></div>
+                    </button>
+                </div>
+
+                <!-- Validation feedback area -->
+                <div id="validationFeedback" class="validation-feedback hidden"></div>
+
+                <div class="progress hidden" id="progressBar">
+                    <div class="progress-bar" id="progressFill"></div>
+                </div>
+                <div id="progressText" style="text-align: center; margin-top: 0.5rem; color: var(--text-secondary);">
+                </div>
+            </div>
+
+            <!-- Preview Panel -->
+            <div class="card hidden" id="previewPanel">
+                <div class="card-header">
+                    <h2 class="card-title">Preview & Download</h2>
+
+                </div>
+                <div class="preview-grid">
+                    <!-- Left Panel: Video Preview -->
+                    <div class="preview-panel">
+                        <h3 class="preview-title">Original Video</h3>
+                        <div class="video-preview" id="videoPreview">
+                            <p>Video preview will appear here</p>
+                        </div>
+                        <div class="metadata-grid" id="videoMetadata">
+                            <!-- Video metadata will be populated here -->
+                        </div>
+                    </div>
+
+                    <!-- Right Panel: Lottie Preview -->
+                    <div class="preview-panel">
+                        <h3 class="preview-title">Generated Lottie</h3>
+                        <div class="lottie-preview" id="lottiePreview">
+                            <p>Lottie animation will appear here</p>
+                        </div>
+
+                        <!-- Frame Slider Control -->
+                        <div class="frame-slider-container hidden" id="frameSliderContainer">
+                            <div class="slider-controls">
+                                <div class="slider-label">
+                                    <span>Frame: <span id="currentFrameNumber">1</span> / <span
+                                            id="totalFrameNumber">1</span></span>
+                                </div>
+                                <div class="playback-toggle">
+                                    <button id="autoPlayBtn" class="toggle-btn active"
+                                        onclick="setPlaybackMode('auto')">AutoPlay</button>
+                                    <button id="frameByFrameBtn" class="toggle-btn"
+                                        onclick="setPlaybackMode('frame')">Frame by Frame</button>
+                                </div>
+                            </div>
+                            <input type="range" id="frameSlider" class="frame-slider" min="0" max="0" value="0" step="1"
+                                disabled>
+                        </div>
+
+                        <div class="metadata-grid" id="lottieMetadata">
+                            <!-- Lottie metadata will be populated here -->
+                        </div>
+                        <div style="text-align: center; margin-top: 1rem;">
+                            <button id="downloadBtn" class="btn btn-success hidden" onclick="validateAndDownload()">
+                                Download Lottie File
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lottie Previewer -->
+        <div id="previewerMode" class="hidden">
+            <!-- File Upload Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Upload Lottie File</h2>
+
+                </div>
+                <div class="file-upload" id="lottieUpload" onclick="document.getElementById('lottieFile').click()">
+                    <input type="file" id="lottieFile" accept=".json" style="display: none;">
+                    <div id="lottieUploadBox">
+                        <p>Drop your Lottie JSON file here or click to browse</p>
+                        <p style="font-size: 0.9rem; color: var(--text-muted);">Supported format: .json</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preview + Metadata -->
+            <div class="card hidden" id="lottiePreviewPanel">
+                <div class="card-header">
+                    <h2 class="card-title">Lottie Animation Preview</h2>
+
+                </div>
+                <div class="lottie-preview" id="previewLottieDisplay" style="height: 400px;">
+                    <p>Lottie animation will appear here</p>
+                </div>
+
+                <!-- Frame Slider for Previewer -->
+                <div class="frame-slider-container hidden" id="previewFrameSliderContainer">
+                    <div class="slider-controls">
+                        <div class="slider-label">
+                            <span>Frame: <span id="previewCurrentFrameNumber">1</span> / <span
+                                    id="previewTotalFrameNumber">1</span></span>
+                        </div>
+                        <div class="playback-toggle">
+                            <button id="previewAutoPlayBtn" class="toggle-btn active"
+                                onclick="setPreviewPlaybackMode('auto')">AutoPlay</button>
+                            <button id="previewFrameByFrameBtn" class="toggle-btn"
+                                onclick="setPreviewPlaybackMode('frame')">Frame by Frame</button>
+                        </div>
+                    </div>
+                    <input type="range" id="previewFrameSlider" class="frame-slider" min="0" max="0" value="0" step="1"
+                        disabled>
+                </div>
+
+                <div class="metadata-grid" id="previewLottieMetadata">
+                    <!-- Metadata will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Container -->
+        <div id="errorContainer"></div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p id="footerText">
+            <a href="#" class="footer-link" onclick="switchToMode('previewer')">
+                Need to Preview Lottie Files? Click Here
+            </a>
+        </p>
+    </footer>
+
+    <script>
+        // Global variables
+        let currentTheme = getSystemTheme();
+        let currentMode = 'generator';
+
+        // Detect system theme preference
+        function getSystemTheme() {
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                return 'dark';
+            }
+            return 'light';
+        }
+
+        // Listen for system theme changes
+        if (window.matchMedia) {
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
+                currentTheme = e.matches ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', currentTheme);
+                document.getElementById('theme-text').innerHTML = currentTheme === 'light' ? ' Dark Mode' : ' Light Mode';
+            });
+        }
+        let videoFile = null;
+        let videoEl = null;
+        let lottieAnimation = null;
+        let isPlaying = false;
+        let isLooping = true;
+        let animationInterval = null;
+        let currentFrame = 0;
+
+        // Navigation toggle functionality
+        function toggleNav() {
+            const hamburger = document.getElementById('hamburger');
+            const navMenu = document.getElementById('navMenu');
+
+            hamburger.classList.toggle('active');
+            navMenu.classList.toggle('active');
+        }
+
+        // Close nav when clicking outside
+        document.addEventListener('click', function (e) {
+            const navContainer = document.querySelector('.nav-container');
+            const hamburger = document.getElementById('hamburger');
+            const navMenu = document.getElementById('navMenu');
+
+            if (!navContainer.contains(e.target)) {
+                hamburger.classList.remove('active');
+                navMenu.classList.remove('active');
+            }
+        });
+
+        // Theme toggle functionality
+        function toggleTheme() {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            document.getElementById('theme-text').innerHTML = currentTheme === 'light' ? ' Dark Mode' : ' Light Mode';
+
+            // Close nav menu after theme change
+            document.getElementById('hamburger').classList.remove('active');
+            document.getElementById('navMenu').classList.remove('active');
+        }
+
+        // Mode switching functionality
+        function switchMode() {
+            const selector = document.getElementById('modeSelector');
+            currentMode = selector.value;
+
+            if (currentMode === 'generator') {
+                document.getElementById('generatorMode').classList.remove('hidden');
+                document.getElementById('previewerMode').classList.add('hidden');
+                document.getElementById('footerText').innerHTML = '<a href="#" class="footer-link" onclick="switchToMode(\'previewer\')">Need to Preview Lottie Files? Click Here</a>';
+            } else {
+                document.getElementById('generatorMode').classList.add('hidden');
+                document.getElementById('previewerMode').classList.remove('hidden');
+                document.getElementById('footerText').innerHTML = '<a href="#" class="footer-link" onclick="switchToMode(\'generator\')">Need to Generate a Lottie File from Video? Click Here</a>';
+            }
+        }
+
+        function switchToMode(mode) {
+            document.getElementById('modeSelector').value = mode;
+            switchMode();
+        }
+
+        // Auto-clear preview when NEW FILE is uploaded
+        function clearPreviews() {
+            // Hide all panels
+            document.getElementById('conversionSettings').classList.add('hidden');
+            document.getElementById('previewPanel').classList.add('hidden');
+
+            // Reset video preview (only when new file is uploaded)
+            const videoPreview = document.getElementById('videoPreview');
+            videoPreview.innerHTML = '<p>Video preview will appear here</p>';
+
+            // Reset lottie preview
+            const lottiePreview = document.getElementById('lottiePreview');
+            lottiePreview.innerHTML = '<p>Lottie animation will appear here</p>';
+
+            // Hide frame slider
+            const frameSliderContainer = document.getElementById('frameSliderContainer');
+            if (frameSliderContainer) {
+                frameSliderContainer.classList.add('hidden');
+            }
+
+            // Clear metadata
+            document.getElementById('videoMetadata').innerHTML = '';
+            document.getElementById('lottieMetadata').innerHTML = '';
+
+            // Hide download button
+            document.getElementById('downloadBtn').classList.add('hidden');
+
+            // Clear progress text
+            document.getElementById('progressText').textContent = '';
+
+            // Clear any validation errors
+            hideUploadValidationError();
+            hideValidationError();
+
+            // Reset generate button to initial state
+            const generateBtn = document.getElementById('generateBtn');
+            const generateText = document.getElementById('generateText');
+            generateBtn.disabled = true; // Will be enabled after video loads
+            generateBtn.style.background = '';
+            generateText.textContent = 'Generate Lottie File';
+
+            // Stop any running animations
+            if (window.generatorLottieControls && window.generatorLottieControls.pause) {
+                window.generatorLottieControls.pause();
+            }
+
+            // console.log('Previews cleared due to new file upload');
+        }
+
+        // File upload handlers
+        document.getElementById('videoFile').addEventListener('change', function (e) {
+            try {
+                videoFile = e.target.files[0];
+                // console.log('Video file selected:', videoFile ? videoFile.name : 'None');
+
+                // Clear existing previews when new file is uploaded
+                clearPreviews();
+
+                if (videoFile) {
+                    handleVideoUpload();
+                }
+            } catch (error) {
+                // console.error('Error handling video file selection:', error);
+                showError('Error selecting video file: ' + error.message);
+            }
+        });
+
+        document.getElementById('lottieFile').addEventListener('change', function (e) {
+            try {
+                const file = e.target.files[0];
+                // console.log('Lottie file selected:', file ? file.name : 'None');
+
+                // Clear existing preview when new file is uploaded
+                if (file) {
+                    document.getElementById('lottiePreviewPanel').classList.add('hidden');
+                    const previewDisplay = document.getElementById('previewLottieDisplay');
+                    previewDisplay.innerHTML = '<p>Lottie animation will appear here</p>';
+                    document.getElementById('previewLottieMetadata').innerHTML = '';
+
+                    // Hide preview frame slider
+                    const previewFrameSliderContainer = document.getElementById('previewFrameSliderContainer');
+                    if (previewFrameSliderContainer) {
+                        previewFrameSliderContainer.classList.add('hidden');
+                    }
+
+                    // Stop any running animations
+                    stopPreviewAnimation();
+
+                    // Reset preview state
+                    previewFrameImages = [];
+                    previewCurrentFrameIndex = 0;
+
+                    handleLottieUpload(file);
+                }
+            } catch (error) {
+                // console.error('Error handling lottie file selection:', error);
+                showError('Error selecting Lottie file: ' + error.message);
+            }
+        });
+
+        // Drag and drop functionality
+        function setupDragAndDrop() {
+            const videoUpload = document.getElementById('videoUpload');
+            const lottieUpload = document.getElementById('lottieUpload');
+
+            [videoUpload, lottieUpload].forEach(element => {
+                element.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    element.classList.add('dragover');
+                });
+
+                element.addEventListener('dragleave', () => {
+                    element.classList.remove('dragover');
+                });
+
+                element.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    element.classList.remove('dragover');
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        try {
+                            if (element === videoUpload) {
+                                videoFile = files[0];
+                                // console.log('Video file dropped:', videoFile.name);
+
+                                // Clear existing previews when new file is dropped
+                                clearPreviews();
+                                handleVideoUpload();
+                            } else {
+                                // console.log('Lottie file dropped:', files[0].name);
+
+                                // Clear existing preview when new file is dropped
+                                document.getElementById('lottiePreviewPanel').classList.add('hidden');
+                                const previewDisplay = document.getElementById('previewLottieDisplay');
+                                previewDisplay.innerHTML = '<p>Lottie animation will appear here</p>';
+                                document.getElementById('previewLottieMetadata').innerHTML = '';
+
+                                // Stop any running animations
+                                stopPreviewAnimation();
+
+                                // Reset preview state
+                                previewFrameImages = [];
+                                previewCurrentFrameIndex = 0;
+
+                                handleLottieUpload(files[0]);
+                            }
+                        } catch (error) {
+                            // console.error('Error handling dropped file:', error);
+                            showError('Error processing dropped file: ' + error.message);
+                        }
+                    }
+                });
+            });
+        }
+
+        function handleVideoUpload() {
+            if (!videoFile) {
+                showError('No video file selected');
+                return;
+            }
+
+            try {
+                // Update upload text first
+                const fileSizeMB = videoFile.size / (1024 * 1024);
+                document.getElementById('uploadText').innerHTML = `
+                    <p>✅ ${videoFile.name}</p>
+                    <p style="font-size: 0.9rem; color: var(--text-muted);">Size: ${fileSizeMB.toFixed(2)} MB</p>
+                `;
+
+                // Check file size (50MB limit) BEFORE showing conversion settings
+                if (fileSizeMB > 50) {
+                    showUploadValidationError(`File size (${fileSizeMB.toFixed(2)} MB) exceeds the 50MB limit. Please choose a smaller video file.`);
+                    // Reset file input
+                    document.getElementById('videoFile').value = '';
+                    videoFile = null;
+                    return;
+                }
+
+                // Only show conversion settings panel if file size is acceptable
+                document.getElementById('conversionSettings').classList.remove('hidden');
+
+                // Setup real-time validation for input fields
+                setupRealTimeValidation();
+
+                const warningElement = document.getElementById('fileSizeWarning');
+                if (fileSizeMB > 10) {
+                    warningElement.classList.remove('hidden');
+                } else {
+                    warningElement.classList.add('hidden');
+                }
+
+                // Show preview panel
+                document.getElementById('previewPanel').classList.remove('hidden');
+
+                // Create video element for preview
+                createVideoElement();
+
+                // Enable generate button
+                document.getElementById('generateBtn').disabled = false;
+
+                // console.log('Video uploaded successfully:', videoFile.name);
+
+            } catch (error) {
+                // console.error('Error handling video upload:', error);
+                showError('Error processing video file: ' + error.message);
+            }
+        }
+
+        function createVideoElement() {
+            if (videoEl) {
+                URL.revokeObjectURL(videoEl.src);
+            }
+
+            videoEl = document.createElement('video');
+            videoEl.src = URL.createObjectURL(videoFile);
+            videoEl.controls = true;
+            videoEl.loop = true;
+            videoEl.style.width = '100%';
+            videoEl.style.borderRadius = '6px';
+
+            videoEl.addEventListener('loadedmetadata', function () {
+                // Update form fields with video properties
+                document.getElementById('width').value = videoEl.videoWidth;
+                document.getElementById('height').value = videoEl.videoHeight;
+                document.getElementById('endTime').value = formatDuration(videoEl.duration);
+
+                // Show video preview
+                const videoPreview = document.getElementById('videoPreview');
+                videoPreview.innerHTML = '';
+                videoPreview.appendChild(videoEl);
+
+                // Update video metadata
+                updateVideoMetadata();
+            });
+        }
+
+        function updateVideoMetadata() {
+            const metadata = document.getElementById('videoMetadata');
+            metadata.innerHTML = `
+                <div class="metadata-item">
+                    <div class="metadata-label">Duration</div>
+                    <div class="metadata-value">${formatDuration(videoEl.duration)}s</div>
+                </div>
+                <div class="metadata-item">
+                    <div class="metadata-label">Dimensions</div>
+                    <div class="metadata-value">${videoEl.videoWidth}×${videoEl.videoHeight}</div>
+                </div>
+                <div class="metadata-item">
+                    <div class="metadata-label">Size</div>
+                    <div class="metadata-value">${(videoFile.size / (1024 * 1024)).toFixed(2)} MB</div>
+                </div>
+            `;
+        }
+
+        function validateSettings() {
+            const width = parseInt(document.getElementById("width").value, 10);
+            const height = parseInt(document.getElementById("height").value, 10);
+            const fps = parseInt(document.getElementById("fps").value, 10);
+            const startTime = parseFloat(document.getElementById("startTime").value);
+            const endTime = parseFloat(document.getElementById("endTime").value);
+            const quality = parseFloat(document.getElementById("quality").value);
+
+            if (width < 1 || width > 2000) {
+                showValidationError("Width must be between 1px and 2000px");
+                return false;
+            }
+            if (height < 1 || height > 2000) {
+                showValidationError("Height must be between 1px and 2000px");
+                return false;
+            }
+            if (fps < 1 || fps > 60) {
+                showValidationError("Frame rate must be between 1 and 60");
+                return false;
+            }
+            if (quality < 0.1 || quality > 1.0) {
+                showValidationError("Quality must be between 0.1 and 1");
+                return false;
+            }
+            if (startTime < 0) {
+                showValidationError("Start time can't be negative.");
+                return false;
+            }
+            if (endTime < 0) {
+                showValidationError("End time can't be negative.");
+                return false;
+            }
+            if (endTime < startTime) {
+                showValidationError("End time must be greater than or equal to start time.");
+                return false;
+            }
+            if (videoEl && endTime > videoEl.duration) {
+                showValidationError("End time cannot exceed video duration (" + formatDuration(videoEl.duration) + "s).");
+                return false;
+            }
+
+            return true;
+        }
+
+        function validateIndividualField(fieldId) {
+            const field = document.getElementById(fieldId);
+            const rawValue = field.value.trim();
+
+            function handleValidationError(message) {
+                showValidationError(message);
+
+                // Add error class for red border and shake animation
+                field.classList.add('error');
+
+                // Reset to default value after animation
+                setTimeout(() => {
+                    resetFieldToDefault(fieldId);
+                    field.classList.remove('error');
+                }, 1000); // Match the 1s animation duration
+
+                return false;
+            }
+
+            // Skip numeric validation for dropdown fields
+            if (fieldId === 'Loop') {
+                // Loop is a dropdown, no validation needed
+                hideValidationError();
+                return true;
+            }
+
+            // Check for empty or invalid input patterns (only for numeric fields)
+            if (rawValue === '' || rawValue === '.' || rawValue === 'e' || rawValue === '.e' || rawValue === 'e.' || rawValue === '-' || rawValue === '+') {
+                return handleValidationError("Please enter a valid number");
+            }
+
+            const value = fieldId === 'startTime' || fieldId === 'endTime' || fieldId === 'quality'
+                ? parseFloat(rawValue)
+                : parseInt(rawValue, 10);
+
+            // Check if parsing resulted in NaN
+            if (isNaN(value)) {
+                return handleValidationError("Please enter a valid number");
+            }
+
+            // Remove any existing error state
+            field.classList.remove('error');
+
+            switch (fieldId) {
+                case 'width':
+                    if (value < 1 || value > 2000) {
+                        return handleValidationError("Width must be between 1px and 2000px");
+                    }
+                    break;
+                case 'height':
+                    if (value < 1 || value > 2000) {
+                        return handleValidationError("Height must be between 1px and 2000px");
+                    }
+                    break;
+                case 'fps':
+                    if (value < 1 || value > 60) {
+                        return handleValidationError("Frame rate must be between 1 and 60");
+                    }
+                    break;
+                case 'quality':
+                    if (value < 0.1 || value > 1.0) {
+                        return handleValidationError("Quality must be between 0.1 and 1");
+                    }
+                    break;
+                case 'startTime':
+                    if (value < 0) {
+                        return handleValidationError("Start time can't be negative.");
+                    }
+                    // Check against end time if both are valid
+                    const endTimeValue = parseFloat(document.getElementById('endTime').value);
+                    if (!isNaN(endTimeValue) && value >= endTimeValue) {
+                        return handleValidationError("Start time must be less than end time.");
+                    }
+                    break;
+                case 'endTime':
+                    if (value < 0) {
+                        return handleValidationError("End time can't be negative.");
+                    }
+                    // Check against start time
+                    const startTimeValue = parseFloat(document.getElementById('startTime').value);
+                    if (!isNaN(startTimeValue) && value <= startTimeValue) {
+                        return handleValidationError("End time must be greater than start time.");
+                    }
+                    // Check against video duration
+                    if (videoEl && value > videoEl.duration) {
+                        return handleValidationError("End time cannot exceed video duration (" + formatDuration(videoEl.duration) + "s).");
+                    }
+                    break;
+            }
+
+            // If we get here, validation passed
+            hideValidationError();
+            return true;
+        }
+
+        function formatDuration(duration) {
+            // If it's a whole number, show without decimals
+            if (duration % 1 === 0) {
+                return duration.toString();
+            }
+            // Round down to 3 decimal places (floor instead of round)
+            const floored = Math.floor(duration * 1000) / 1000;
+            // Remove trailing zeros
+            return parseFloat(floored.toFixed(3)).toString();
+        }
+
+        function resetFieldToDefault(fieldId) {
+            if (!videoEl) return;
+
+            switch (fieldId) {
+                case 'width':
+                    document.getElementById('width').value = videoEl.videoWidth;
+                    break;
+                case 'height':
+                    document.getElementById('height').value = videoEl.videoHeight;
+                    break;
+                case 'fps':
+                    document.getElementById('fps').value = 15; // Default FPS
+                    break;
+                case 'quality':
+                    document.getElementById('quality').value = 0.8; // Default quality
+                    break;
+                case 'startTime':
+                    document.getElementById('startTime').value = 0;
+                    break;
+                case 'endTime':
+                    document.getElementById('endTime').value = formatDuration(videoEl.duration);
+                    break;
+                case 'Loop':
+                    document.getElementById('Loop').value = 'yes'; // Default to Yes (Loop)
+                    break;
+            }
+        }
+
+        function setupRealTimeValidation() {
+            const fields = ['width', 'height', 'fps', 'quality', 'startTime', 'endTime', 'Loop'];
+
+            fields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                if (field) {
+                    // Validate on blur (when user leaves the field)
+                    field.addEventListener('blur', function () {
+                        validateIndividualField(fieldId);
+                    });
+
+                }
+            });
+        }
+
+        async function generateLottie() {
+            // Check if video is loaded
+            if (!videoFile) {
+                showError('Please select a video file first');
+                return;
+            }
+
+            if (!videoEl) {
+                showError('Video not loaded properly. Please try uploading again.');
+                return;
+            }
+
+            // Validate all settings first
+            if (!validateSettings()) {
+                return;
+            }
+
+            const generateBtn = document.getElementById('generateBtn');
+            const generateText = document.getElementById('generateText');
+            const generateSpinner = document.getElementById('generateSpinner');
+            const progressBar = document.getElementById('progressBar');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+
+            // Validate inputs
+            const startTime = parseFloat(document.getElementById('startTime').value);
+            const endTime = parseFloat(document.getElementById('endTime').value);
+
+            // if (isNaN(startTime) || startTime < 0) {
+            //     showValidationError('Start time must be a valid number greater than or equal to 0');
+            //     return;
+            // }
+
+            // if (isNaN(endTime) || endTime > videoEl.duration) {
+            //     showValidationError('End time cannot exceed video duration (' + videoEl.duration.toFixed(2) + 's)');
+            //     return;
+            // }
+
+            // if (endTime <= startTime) {
+            //     showValidationError('End time must be greater than start time');
+            //     return;
+            // }
+
+            // console.log('Starting Lottie generation with:', {
+            //     videoFile: videoFile.name,
+            //     startTime,
+            //     endTime,
+            //     duration: videoEl.duration
+            // });
+
+            // Hide any previous validation errors
+            hideValidationError();
+
+            // Start generation
+            generateBtn.disabled = true;
+            generateText.textContent = 'Generating...';
+            generateSpinner.classList.remove('hidden');
+            progressBar.classList.remove('hidden');
+
+            try {
+                const options = {
+                    width: parseInt(document.getElementById('width').value),
+                    height: parseInt(document.getElementById('height').value),
+                    fps: parseInt(document.getElementById('fps').value),
+                    startTime: startTime,
+                    endTime: endTime,
+                    quality: parseFloat(document.getElementById('quality').value),
+                    Loop: document.getElementById('Loop').value
+                };
+
+                // Extract frames
+                // console.log('Extracting frames...');
+                const frames = await extractFrames(options);
+                // console.log('Frames extracted:', frames.length);
+
+                // Show success message
+                document.getElementById('progressText').textContent = `Successfully processed ${frames.length} frames (100.0%)`;
+
+                // Create Lottie JSON
+                // console.log('Creating Lottie JSON...');
+                const lottieJson = createLottieJson(frames, options);
+                // console.log('Lottie JSON created, size:', JSON.stringify(lottieJson).length);
+
+                // Lottie preview will appear in the right panel (already visible)
+
+                // Initialize Lottie preview
+                // console.log('Initializing preview...');
+                initializeLottiePreview(lottieJson);
+
+                // Create download link
+                // console.log('Creating download link...');
+                createDownloadLink(lottieJson);
+
+                // Update button state to show success
+                generateBtn.disabled = true;
+                generateText.textContent = 'Lottie File Generated';
+                generateBtn.style.background = 'var(--success)';
+
+                showSuccess('✅ Lottie file generated successfully!');
+
+            } catch (error) {
+                showError('❌ Error generating Lottie: ' + error.message);
+            } finally {
+                // Only reset button if there was an error (success case is handled above)
+                if (generateText.textContent === 'Converting...') {
+                    generateBtn.disabled = false;
+                    generateText.textContent = 'Generate Lottie File';
+                    generateBtn.style.background = '';
+                }
+                generateSpinner.classList.add('hidden');
+                progressBar.classList.add('hidden');
+            }
+        }
+
+        async function extractFrames(options) {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = options.width;
+            canvas.height = options.height;
+
+            const frames = [];
+            const duration = options.endTime - options.startTime;
+            const frameCount = Math.floor(duration * options.fps);
+
+            for (let i = 0; i < frameCount; i++) {
+                const time = options.startTime + (i * duration / frameCount);
+
+                // Seek to time
+                await seekTo(videoEl, time);
+
+                // Draw frame
+                ctx.drawImage(videoEl, 0, 0, options.width, options.height);
+
+                // Get frame data
+                const frameData = canvas.toDataURL('image/webp', options.quality);
+                frames.push({
+                    time: time,
+                    data: frameData
+                });
+
+                // Update progress
+                const progress = ((i + 1) / frameCount) * 100;
+                document.getElementById('progressFill').style.width = progress + '%';
+                document.getElementById('progressText').textContent = `Processing frame ${i + 1} of ${frameCount} (${progress.toFixed(1)}%)`;
+            }
+
+            return frames;
+        }
+
+        function seekTo(video, time) {
+            return new Promise((resolve) => {
+                function handleSeeked() {
+                    video.removeEventListener('seeked', handleSeeked);
+                    resolve();
+                }
+                video.addEventListener('seeked', handleSeeked);
+                video.currentTime = time;
+            });
+        }
+
+        function createLottieJson(frames, options) {
+            // Calculate output frames based on Loop option
+            const outputFrames = options.Loop === 'no' ? 5000 : frames.length;
+
+            const lottie = {
+                v: "5.5.2",
+                fr: options.fps,
+                ip: 0,
+                op: outputFrames,
+                w: options.width,
+                h: options.height,
+                nm: "@Shubham/video2lottieconverter",
+                ddd: 0,
+                assets: [],
+                layers: [],
+                markers: [],
+                // Generation metadata for debugging
+                metadata: {
+                    generatedBy: "video2lottie converter v1.0",
+                    generatedAt: new Date().toISOString(),
+
+                    inputParams: {
+                        fileName: videoFile ? videoFile.name : "unknown",
+                        videoDuration: options.endTime - options.startTime,
+                        width: options.width,
+                        height: options.height,
+                        fps: options.fps,
+                        startTime: options.startTime,
+                        endTime: options.endTime,
+                        quality: options.quality,
+                        loopAnimation: options.Loop
+                    },
+                    outputParams: {
+                        extractedFrames: frames.length,
+                        lottieAnimationFrames: outputFrames,
+                        frameRate: options.fps,
+                        animationDuration: (outputFrames / options.fps).toFixed(3),
+                        fileName: videoFile ? videoFile.name + '.lottie.json' : "lottie-animation.json"
+                    }
+                }
+            };
+
+            const w2 = Math.floor(options.width / 2);
+            const h2 = Math.floor(options.height / 2);
+
+            // Create assets and layers
+            frames.forEach((frame, index) => {
+                const assetId = `fr_${index}`;
+
+                // Add asset
+                lottie.assets.push({
+                    id: assetId,
+                    w: options.width,
+                    h: options.height,
+                    u: "",
+                    p: frame.data,
+                    e: 1
+                });
+
+                // Add layer
+                lottie.layers.push({
+                    ddd: 0,
+                    ind: index + 1,
+                    ty: 2,
+                    nm: assetId + ".jpg",
+                    cl: "jpg",
+                    refId: assetId,
+                    sr: 1,
+                    ks: {
+                        o: { a: 0, k: 100, ix: 11 },
+                        r: { a: 0, k: 0, ix: 10 },
+                        p: { a: 0, k: [w2, h2, 0], ix: 2 },
+                        a: { a: 0, k: [w2, h2, 0], ix: 1 },
+                        s: { a: 0, k: [100, 100, 100], ix: 6 }
+                    },
+                    ao: 0,
+                    ip: index,
+                    op: (index + 1 === frames.length ? outputFrames : index + 1),
+                    st: index,
+                    bm: 0
+                });
+            });
+
+            return lottie;
+        }
+
+        function initializeLottiePreview(lottieJson) {
+            lottieAnimation = lottieJson;
+            currentFrame = 0;
+            isPlaying = false;
+
+            // Update metadata
+            const metadata = document.getElementById('lottieMetadata');
+            const fileSizeKB = (JSON.stringify(lottieJson).length / 1024).toFixed(1);
+
+            // Calculate duration based on actual frames, not extended op
+            const actualFrames = lottieJson.layers.length;
+            const duration = lottieJson.fr ? formatDuration(actualFrames / lottieJson.fr) : 'N/A';
+
+            // Check if this is an extended frame scenario (Loop Animation = No)
+            const isExtended = lottieJson.op > actualFrames;
+            const frameTooltip = isExtended ?
+                `<div class="tooltip-container">
+                    <div class="tooltip-trigger">ⓘ</div>
+                    <div class="tooltip-content">
+                        This Lottie file contains ${lottieJson.op} total frames but only ${actualFrames} unique frames. Hence, Frame ${actualFrames - 1} will be displayed until end of the video.
+                    </div>
+                </div>` : '';
+
+            metadata.innerHTML = `
+                <div class="metadata-item">
+                    <div class="metadata-label">Duration</div>
+                    <div class="metadata-value">${duration}s</div>
+                </div>
+                <div class="metadata-item">
+                    <div class="metadata-label">Dimensions</div>
+                    <div class="metadata-value">${lottieJson.w}×${lottieJson.h}</div>
+                </div>
+                <div class="metadata-item">
+                    <div class="metadata-label">
+                        Frames
+                        ${frameTooltip}
+                    </div>
+                    <div class="metadata-value">${lottieJson.op}</div>
+                </div>
+                <div class="metadata-item">
+                    <div class="metadata-label">File Size</div>
+                    <div class="metadata-value">${fileSizeKB} KB</div>
+                </div>
+            `;
+
+            // Use enhanced renderer for generator preview
+            // console.log('Initializing generator Lottie preview...');
+            const controls = renderLottieAnimation(lottieJson, 'lottiePreview');
+
+            // Store controls globally for generator button functions
+            window.generatorLottieControls = controls;
+
+            // Show first frame
+            if (controls && controls.renderFrame) {
+                controls.renderFrame(0);
+            }
+        }
+
+        function showLottieFrame(frameIndex) {
+            if (!lottieAnimation || !lottieAnimation.layers[frameIndex]) return;
+
+            const preview = document.getElementById('lottiePreview');
+            const layer = lottieAnimation.layers[frameIndex];
+            const asset = lottieAnimation.assets.find(a => a.id === layer.refId);
+
+            if (asset) {
+                const img = new Image();
+                img.onload = function () {
+                    preview.innerHTML = '';
+                    preview.appendChild(img);
+                    img.style.maxWidth = '100%';
+                    img.style.maxHeight = '100%';
+                    img.style.borderRadius = '6px';
+                    img.style.objectFit = 'contain';
+                };
+                img.src = asset.p;
+            }
+
+            currentFrame = frameIndex;
+        }
+
+        // Enhanced Lottie renderer for previewer mode
+        function renderLottieAnimation(lottieData, containerId) {
+            const container = document.getElementById(containerId);
+            if (!lottieData || !container) return;
+
+            // Create canvas for rendering
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+
+            // Set canvas size
+            canvas.width = lottieData.w || 512;
+            canvas.height = lottieData.h || 512;
+            canvas.style.maxWidth = '100%';
+            canvas.style.maxHeight = '100%';
+            canvas.style.borderRadius = '6px';
+            canvas.style.backgroundColor = 'transparent';
+
+            container.innerHTML = '';
+
+            // Add loading indicator
+            const loadingDiv = document.createElement('div');
+            loadingDiv.style.cssText = `
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                color: var(--text-muted);
+                font-size: 14px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            `;
+            loadingDiv.innerHTML = '<div class="spinner"></div> Loading frames...';
+
+            // Container wrapper for positioning
+            const wrapper = document.createElement('div');
+            wrapper.style.cssText = 'position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;';
+            wrapper.appendChild(canvas);
+            wrapper.appendChild(loadingDiv);
+
+            container.appendChild(wrapper);
+
+            let currentFrameIndex = 0;
+            let animationId = null;
+            let isPlaying = false;
+            let preloadedImages = [];
+            let imagesLoaded = false;
+            let playbackMode = 'auto'; // 'auto' or 'frame'
+
+            // Preload all frame images to prevent flickering
+            function preloadImages() {
+                return new Promise((resolve) => {
+                    let loadedCount = 0;
+                    const totalFrames = lottieData.layers ? lottieData.layers.length : 0;
+
+                    if (totalFrames === 0) {
+                        resolve();
+                        return;
+                    }
+
+                    // console.log('Preloading', totalFrames, 'frame images...');
+
+                    lottieData.layers.forEach((layer, index) => {
+                        const asset = lottieData.assets.find(a => a.id === layer.refId);
+
+                        if (asset && asset.p) {
+                            const img = new Image();
+                            img.onload = function () {
+                                loadedCount++;
+                                if (loadedCount === totalFrames) {
+                                    imagesLoaded = true;
+                                    // console.log('All frame images preloaded');
+                                    resolve();
+                                }
+                            };
+                            img.onerror = function () {
+                                // console.warn('Failed to load frame', index);
+                                loadedCount++;
+                                if (loadedCount === totalFrames) {
+                                    imagesLoaded = true;
+                                    resolve();
+                                }
+                            };
+                            img.src = asset.p;
+                            preloadedImages[index] = img;
+                        } else {
+                            loadedCount++;
+                            if (loadedCount === totalFrames) {
+                                imagesLoaded = true;
+                                resolve();
+                            }
+                        }
+                    });
+                });
+            }
+
+            // Function to render a specific frame (now using preloaded images)
+            function renderFrame(frameIndex) {
+                if (!lottieData.layers) return;
+
+                // For extended frames (Loop Animation = No), show the last frame
+                const actualFrameIndex = Math.min(frameIndex, lottieData.layers.length - 1);
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                const img = preloadedImages[actualFrameIndex];
+                if (img && img.complete) {
+                    try {
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    } catch (error) {
+                        // console.warn('Error drawing frame', actualFrameIndex, error);
+                    }
+                }
+            }
+
+            // Animation control functions
+            function play() {
+                if (isPlaying || !imagesLoaded) return;
+                isPlaying = true;
+
+                const fps = lottieData.fr || 15;
+                const frameInterval = 1000 / fps;
+
+                function animate() {
+                    if (!isPlaying) return;
+
+                    renderFrame(currentFrameIndex);
+                    updateSlider(); // Update slider position during animation
+                    currentFrameIndex++;
+
+                    const totalFrames = lottieData.op || lottieData.layers.length;
+                    if (currentFrameIndex >= totalFrames) {
+                        currentFrameIndex = 0; // Loop back to start
+                    }
+
+                    animationId = setTimeout(animate, frameInterval);
+                }
+
+                animate();
+            }
+
+            function pause() {
+                isPlaying = false;
+                if (animationId) {
+                    clearTimeout(animationId);
+                    animationId = null;
+                }
+            }
+
+            function stop() {
+                pause();
+                currentFrameIndex = 0;
+                if (imagesLoaded) {
+                    renderFrame(0);
+                }
+                updateSlider();
+            }
+
+            function setupFrameSlider() {
+                const frameSliderContainer = document.getElementById('frameSliderContainer');
+                const frameSlider = document.getElementById('frameSlider');
+                const currentFrameNumber = document.getElementById('currentFrameNumber');
+                const totalFrameNumber = document.getElementById('totalFrameNumber');
+
+                if (!frameSliderContainer || !frameSlider) return;
+
+                const totalFrames = lottieData.op || lottieData.layers.length;
+
+                // Setup slider
+                frameSlider.min = 0;
+                frameSlider.max = totalFrames - 1;
+                frameSlider.value = 0;
+
+                // Update display
+                currentFrameNumber.textContent = 1;
+                totalFrameNumber.textContent = totalFrames;
+
+                // Show slider
+                frameSliderContainer.classList.remove('hidden');
+
+                // Handle slider input (only when in frame-by-frame mode)
+                frameSlider.addEventListener('input', function () {
+                    if (playbackMode !== 'frame') return; // Only allow in frame mode
+
+                    const frameIndex = parseInt(this.value);
+                    currentFrameIndex = frameIndex;
+
+                    // Render specific frame
+                    if (imagesLoaded) {
+                        renderFrame(frameIndex);
+                    }
+
+                    // Update frame counter
+                    currentFrameNumber.textContent = frameIndex + 1;
+                });
+            }
+
+            // Global function to handle playback mode switching
+            window.setPlaybackMode = function (mode) {
+                playbackMode = mode;
+                const frameSlider = document.getElementById('frameSlider');
+                const autoPlayBtn = document.getElementById('autoPlayBtn');
+                const frameByFrameBtn = document.getElementById('frameByFrameBtn');
+
+                if (mode === 'auto') {
+                    // Auto mode: disable slider, enable auto-play
+                    frameSlider.disabled = true;
+                    autoPlayBtn.classList.add('active');
+                    frameByFrameBtn.classList.remove('active');
+
+                    // Start auto-play if images are loaded
+                    if (imagesLoaded) {
+                        play();
+                    }
+                } else if (mode === 'frame') {
+                    // Frame mode: enable slider, pause auto-play
+                    frameSlider.disabled = false;
+                    autoPlayBtn.classList.remove('active');
+                    frameByFrameBtn.classList.add('active');
+
+                    // Pause animation
+                    pause();
+                }
+            }
+
+            function updateSlider() {
+                const frameSlider = document.getElementById('frameSlider');
+                const currentFrameNumber = document.getElementById('currentFrameNumber');
+
+                if (frameSlider && currentFrameNumber) {
+                    // Only update slider position in auto mode
+                    if (playbackMode === 'auto') {
+                        frameSlider.value = currentFrameIndex;
+                    }
+                    currentFrameNumber.textContent = currentFrameIndex + 1;
+                }
+            }
+
+            // Initialize by preloading images
+            preloadImages().then(() => {
+                // Remove loading indicator
+                const loadingDiv = wrapper.querySelector('div:last-child');
+                if (loadingDiv) {
+                    loadingDiv.remove();
+                }
+
+                // Render first frame once images are loaded
+                renderFrame(0);
+
+                // Setup frame slider for generator only
+                if (containerId === 'lottiePreview') {
+                    setupFrameSlider();
+                }
+
+                // Auto-start playing
+                setTimeout(() => {
+                    play();
+                }, 200);
+
+                // Store control functions for external access
+                container.lottieControls = { play, pause, stop, renderFrame, currentFrameIndex: () => currentFrameIndex, totalFrames: () => lottieData.layers.length };
+            });
+
+            return {
+                play,
+                pause,
+                stop,
+                renderFrame,
+                isReady: () => imagesLoaded
+            };
+        }
+
+        // Preview Frame Slider Functions - Pre-render approach for external Lottie files
+        async function setupPreviewFrameSlider(lottieJson) {
+            const frameSliderContainer = document.getElementById('previewFrameSliderContainer');
+            const frameSlider = document.getElementById('previewFrameSlider');
+            const currentFrameNumber = document.getElementById('previewCurrentFrameNumber');
+            const totalFrameNumber = document.getElementById('previewTotalFrameNumber');
+
+            if (!frameSliderContainer || !frameSlider) return;
+
+            // Calculate actual animation frames from Lottie JSON
+            const startFrame = lottieJson.ip || 0;
+            const endFrame = lottieJson.op || 60;
+            const frameRate = lottieJson.fr || 30;
+            const totalFrames = endFrame - startFrame;
+
+            // console.log('Preview Lottie analysis:', {
+            //     startFrame,
+            //     endFrame, 
+            //     frameRate,
+            //     totalFrames,
+            //     duration: totalFrames / frameRate
+            // });
+
+            // Store frame rate and total frames globally for animation timing
+            window.previewLottieFrameRate = frameRate;
+            window.previewLottieTotalFrames = totalFrames;
+
+            // Setup slider
+            frameSlider.min = 0;
+            frameSlider.max = totalFrames - 1;
+            frameSlider.value = 0;
+
+            // Update display
+            currentFrameNumber.textContent = 1;
+            totalFrameNumber.textContent = totalFrames;
+
+            // Pre-render all frames for smooth navigation
+            const previewContainer = document.getElementById('previewLottieDisplay');
+            await preRenderPreviewFrames(lottieJson, previewContainer, totalFrames, frameRate);
+
+            // Show slider
+            frameSliderContainer.classList.remove('hidden');
+
+
+            const autoPlayBtn = document.getElementById('previewAutoPlayBtn');
+            const frameByFrameBtn = document.getElementById('previewFrameByFrameBtn');
+            if (autoPlayBtn && frameByFrameBtn) {
+                autoPlayBtn.classList.add('active');
+                frameByFrameBtn.classList.remove('active');
+            }
+
+            // Remove existing listeners to prevent duplicates
+            const newSlider = frameSlider.cloneNode(true);
+            frameSlider.parentNode.replaceChild(newSlider, frameSlider);
+
+            // Handle slider input (only when in frame-by-frame mode)
+            newSlider.addEventListener('input', function () {
+                if (window.previewPlaybackMode !== 'frame') return;
+
+                const frameIndex = parseInt(this.value);
+                renderPreviewFrame(frameIndex);
+
+                // Update frame counter
+                currentFrameNumber.textContent = frameIndex + 1;
+            });
+        }
+
+        // Pre-render frames for preview Lottie files
+        let previewFrameImages = [];
+        let previewCurrentFrameIndex = 0;
+        let previewAnimationInterval = null;
+
+        async function preRenderPreviewFrames(lottieJson, container, totalFrames, frameRate) {
+            // console.log('Pre-rendering preview frames...');
+
+            // Clear existing frames
+            previewFrameImages = [];
+
+            // Create a temporary canvas for rendering
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = lottieJson.w || 960;
+            tempCanvas.height = lottieJson.h || 408;
+            const tempCtx = tempCanvas.getContext('2d');
+
+            // Show loading indicator
+            container.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; height: 100%; color: var(--text-secondary);">Pre-rendering frames...</div>';
+
+            try {
+                // If the Lottie has asset layers with images, extract them
+                if (lottieJson.layers && lottieJson.layers.length > 0) {
+                    // Check if this is a frame-based Lottie (like from our generator)
+                    const hasImageAssets = lottieJson.assets && lottieJson.assets.some(asset => asset.p && asset.p.startsWith('data:image'));
+
+                    if (hasImageAssets) {
+                        // Frame-based Lottie: extract images from assets
+                        for (let i = 0; i < totalFrames; i++) {
+                            const layer = lottieJson.layers[i];
+                            if (layer && layer.refId) {
+                                const asset = lottieJson.assets.find(a => a.id === layer.refId);
+                                if (asset && asset.p) {
+                                    const img = new Image();
+                                    await new Promise((resolve, reject) => {
+                                        img.onload = resolve;
+                                        img.onerror = reject;
+                                        img.src = asset.p;
+                                    });
+                                    previewFrameImages.push(img);
+                                }
+                            }
+                        }
+                    } else {
+                        // Vector-based Lottie: render at different time points
+                        await renderVectorLottieFrames(lottieJson, tempCanvas, tempCtx, totalFrames, frameRate);
+                    }
+                } else {
+                    // console.warn('No layers found in Lottie JSON');
+                    return;
+                }
+
+                // console.log(`Pre-rendered ${previewFrameImages.length} preview frames`);
+
+                // Render first frame
+                renderPreviewFrame(0);
+
+            } catch (error) {
+                // console.error('Error pre-rendering preview frames:', error);
+                container.innerHTML = '<p style="color: var(--error);">Error loading Lottie animation</p>';
+            }
+        }
+
+        async function renderVectorLottieFrames(lottieJson, canvas, ctx, totalFrames, frameRate) {
+            // Dynamically load lottie-web (canvas renderer) once
+            async function ensureLottie() {
+                if (window.lottie && window.lottie.loadAnimation) return;
+                await new Promise((resolve, reject) => {
+                    const script = document.createElement('script');
+                    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.10.1/lottie.min.js';
+                    script.onload = resolve;
+                    script.onerror = () => reject(new Error('Failed to load lottie renderer'));
+                    document.head.appendChild(script);
+                });
+            }
+
+            function canvasToImage(cv) {
+                const img = new Image();
+                img.src = cv.toDataURL('image/png');
+                return img;
+            }
+
+            await ensureLottie();
+            return new Promise((resolve) => {
+                const anim = lottie.loadAnimation({
+                    animationData: lottieJson,
+                    renderer: 'canvas',
+                    loop: false,
+                    autoplay: false,
+                    rendererSettings: { context: ctx, clearCanvas: true }
+                });
+
+                anim.addEventListener('DOMLoaded', () => {
+                    for (let f = 0; f < totalFrames; f++) {
+                        anim.goToAndStop(f, true);
+                        previewFrameImages.push(canvasToImage(canvas));
+                    }
+                    anim.destroy();
+                    resolve();
+                });
+            });
+        }
+
+        function renderPreviewFrame(frameIndex) {
+            const container = document.getElementById('previewLottieDisplay');
+
+            // For extended frames (Loop Animation = No), show the last available frame
+            const actualFrameIndex = Math.min(frameIndex, previewFrameImages.length - 1);
+
+            if (!previewFrameImages[actualFrameIndex]) {
+                // console.warn(`Frame ${actualFrameIndex} not available`);
+                return;
+            }
+
+            // Clear container and create canvas
+            const canvas = document.createElement('canvas');
+            const img = previewFrameImages[actualFrameIndex];
+            canvas.width = img.width || 960;
+            canvas.height = img.height || 408;
+            const ctx = canvas.getContext('2d');
+
+            // Draw the frame
+            ctx.drawImage(img, 0, 0);
+
+            // Update container
+            container.innerHTML = '';
+            container.appendChild(canvas);
+
+            previewCurrentFrameIndex = frameIndex;
+        }
+
+        function startPreviewAnimation() {
+            if (previewAnimationInterval) {
+                clearInterval(previewAnimationInterval);
+            }
+
+            if (previewFrameImages.length === 0) return;
+
+            // Use the actual frame rate from the Lottie file
+            const frameRate = window.previewLottieFrameRate || 30;
+            const frameDelay = 1000 / frameRate;
+
+            // console.log(`Starting preview animation at ${frameRate} FPS (${frameDelay}ms per frame)`);
+
+            previewAnimationInterval = setInterval(() => {
+                const totalFrames = window.previewLottieTotalFrames || previewFrameImages.length;
+                previewCurrentFrameIndex = (previewCurrentFrameIndex + 1) % totalFrames;
+                renderPreviewFrame(previewCurrentFrameIndex);
+                updatePreviewSlider();
+            }, frameDelay);
+        }
+
+        function stopPreviewAnimation() {
+            if (previewAnimationInterval) {
+                clearInterval(previewAnimationInterval);
+                previewAnimationInterval = null;
+            }
+        }
+
+        // Global function to handle preview playback mode switching
+        window.setPreviewPlaybackMode = function (mode) {
+            window.previewPlaybackMode = mode;
+            const frameSlider = document.getElementById('previewFrameSlider');
+            const autoPlayBtn = document.getElementById('previewAutoPlayBtn');
+            const frameByFrameBtn = document.getElementById('previewFrameByFrameBtn');
+
+            if (mode === 'auto') {
+                // Auto mode: disable slider, enable auto-play
+                frameSlider.disabled = true;
+                autoPlayBtn.classList.add('active');
+                frameByFrameBtn.classList.remove('active');
+
+                // Start auto-play animation
+                startPreviewAnimation();
+            } else if (mode === 'frame') {
+                // Frame mode: enable slider, pause auto-play
+                frameSlider.disabled = false;
+                autoPlayBtn.classList.remove('active');
+                frameByFrameBtn.classList.add('active');
+
+                // Stop animation
+                stopPreviewAnimation();
+            }
+        }
+
+        function updatePreviewSlider() {
+            const frameSlider = document.getElementById('previewFrameSlider');
+            const currentFrameNumber = document.getElementById('previewCurrentFrameNumber');
+
+            if (frameSlider && currentFrameNumber) {
+                // Only update slider position in auto mode
+                if (window.previewPlaybackMode === 'auto') {
+                    frameSlider.value = previewCurrentFrameIndex;
+                }
+                currentFrameNumber.textContent = previewCurrentFrameIndex + 1;
+            }
+        }
+
+        // Initialize preview playback mode
+        window.previewPlaybackMode = 'auto';
+
+
+
+        // Global variables for download
+        let downloadData = null;
+
+        function createDownloadLink(lottieJson) {
+            const jsonString = JSON.stringify(lottieJson);
+            const blob = new Blob([jsonString], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+
+            // Safe filename generation
+            let filename = 'lottie-animation.json';
+            if (videoFile && videoFile.name) {
+                filename = videoFile.name + '.lottie.json';
+            }
+
+            // Store download data globally
+            downloadData = {
+                lottieJson: lottieJson,
+                blob: blob,
+                url: url,
+                filename: filename,
+                jsonString: jsonString
+            };
+
+            const downloadBtn = document.getElementById('downloadBtn');
+            downloadBtn.classList.remove('hidden');
+
+            // Scroll to preview section smoothly after a short delay
+            setTimeout(() => {
+                const previewPanel = document.getElementById('previewPanel');
+                if (previewPanel) {
+                    previewPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }, 400);
+
+            // console.log('Download link created:', filename);
+        }
+
+        // Build summary of the generated Lottie file
+        function getLottieSummary(lottieJson, fileSize) {
+            const summary = {
+                dimensions: `${lottieJson.w || 'N/A'} × ${lottieJson.h || 'N/A'} px`,
+                duration: 'N/A',
+                frameRate: `${lottieJson.fr || 'N/A'} FPS`,
+                frameCount: 'N/A',
+                fileSize: formatFileSize(fileSize)
+            };
+
+            if (lottieJson.layers && lottieJson.fr) {
+                const actualFrames = lottieJson.layers.length;
+                const duration = actualFrames / lottieJson.fr;
+                summary.duration = formatDuration(duration) + ' seconds';
+                summary.frameCount = actualFrames.toString();
+            }
+
+            return summary;
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+
+        // Show download summary popup
+        function showDownloadSummary(summary) {
+            const popup = document.createElement('div');
+            popup.className = 'popup-overlay';
+            popup.innerHTML = `
+                <div class="popup-content">
+                    <div class="popup-header">
+                        <div class="popup-title">Download Summary</div>
+                        <div class="popup-subtitle">Review your generated Lottie file before downloading.</div>
+                    </div>
+                    
+                    <table class="validation-table">
+                        <thead>
+                            <tr>
+                                <th>Parameter</th>
+                                <th>Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Dimensions</td>
+                                <td>${summary.dimensions}</td>
+                            </tr>
+                            <tr>
+                                <td>Duration</td>
+                                <td>${summary.duration}</td>
+                            </tr>
+                            <tr>
+                                <td>Frame Rate</td>
+                                <td>${summary.frameRate}</td>
+                            </tr>
+                            <tr>
+                                <td>Frame Count</td>
+                                <td>${summary.frameCount}</td>
+                            </tr>
+                            <tr>
+                                <td>File Size</td>
+                                <td>${summary.fileSize}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <div class="popup-actions">
+                        <button class="popup-btn popup-btn-primary" onclick="proceedWithDownload()">
+                            Download
+                        </button>
+                        <button class="popup-btn popup-btn-secondary" onclick="closeValidationPopup()">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(popup);
+
+            popup.addEventListener('click', function (e) {
+                if (e.target === popup) {
+                    closeValidationPopup();
+                }
+            });
+        }
+
+        // Download confirmation function
+        function validateAndDownload() {
+            if (!downloadData) {
+                showError('No file ready for download');
+                return;
+            }
+
+            const summary = getLottieSummary(
+                downloadData.lottieJson,
+                downloadData.blob.size
+            );
+
+            showDownloadSummary(summary);
+        }
+
+        // Proceed with download
+        function proceedWithDownload() {
+            if (!downloadData) return;
+
+            // Proceed with download
+            const link = document.createElement('a');
+            link.href = downloadData.url;
+            link.download = downloadData.filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            closeValidationPopup();
+            showSuccess('Download started: ' + downloadData.filename);
+        }
+
+        // Close validation popup
+        function closeValidationPopup() {
+            const popup = document.querySelector('.popup-overlay');
+            if (popup) {
+                document.body.removeChild(popup);
+            }
+        }
+
+        async function handleLottieUpload(file) {
+            // 50 MB file-size limit for JSON uploads
+            const fileSizeMB = file.size / (1024 * 1024);
+            if (fileSizeMB > 50) {
+                showError('File size (' + fileSizeMB.toFixed(2) + ' MB) exceeds the 50 MB limit. Please choose a smaller Lottie JSON file.');
+                // Reset file input so user can reselect
+                const lottieInput = document.getElementById('lottieFile');
+                if (lottieInput) lottieInput.value = '';
+                return;
+            }
+
+            // Update upload UI box with file information
+            const lottieBox = document.getElementById('lottieUploadBox');
+            if (lottieBox) {
+                lottieBox.innerHTML = `
+                    <p>✅ ${file.name}</p>
+                    <p style=\"font-size: 0.9rem; color: var(--text-muted);\">Size: ${fileSizeMB.toFixed(2)} MB</p>
+                `;
+            }
+
+            const reader = new FileReader();
+            reader.onload = async function (e) {
+                try {
+                    const lottieJson = JSON.parse(e.target.result);
+                    // console.log('Lottie JSON loaded:', lottieJson);
+
+                    // Validate Lottie structure
+                    if (!lottieJson.layers || !lottieJson.assets) {
+                        throw new Error('Invalid Lottie file structure');
+                    }
+
+                    // Show preview panel
+                    document.getElementById('lottiePreviewPanel').classList.remove('hidden');
+
+                    // Update metadata
+                    const metadata = document.getElementById('previewLottieMetadata');
+                    const fileSizeKB = (file.size / 1024).toFixed(1);
+
+                    // Calculate duration based on actual frames, not extended op
+                    const actualFrames = lottieJson.layers.length;
+                    const duration = lottieJson.fr ? formatDuration(actualFrames / lottieJson.fr) : 'N/A';
+
+                    // Check if this is an extended frame scenario (Loop Animation = No)
+                    const isExtended = lottieJson.op > actualFrames;
+                    // Check if this is an image-based Lottie (not vector)
+                    const hasImageAssets = lottieJson.assets && lottieJson.assets.some(asset => asset.p && asset.p.startsWith('data:image'));
+                    // Only show tooltip for image-based Lottie with extended frames
+                    const frameTooltip = (isExtended && hasImageAssets) ?
+                        `<div class="tooltip-container">
+                            <div class="tooltip-trigger">ⓘ</div>
+                            <div class="tooltip-content">
+                                This Lottie file contains ${lottieJson.op} total frames but only ${actualFrames} unique frames. Hence, Frame ${actualFrames - 1} will be displayed until end of the video.
+                            </div>
+                        </div>` : '';
+
+                    metadata.innerHTML = `
+                        <div class="metadata-item">
+                            <div class="metadata-label">Duration</div>
+                            <div class="metadata-value">${duration}s</div>
+                        </div>
+                        <div class="metadata-item">
+                            <div class="metadata-label">Dimensions</div>
+                            <div class="metadata-value">${lottieJson.w || 'N/A'}×${lottieJson.h || 'N/A'}</div>
+                        </div>
+                        <div class="metadata-item">
+                            <div class="metadata-label">
+                                Frames
+                                ${frameTooltip}
+                            </div>
+                            <div class="metadata-value">${lottieJson.op || 'N/A'}</div>
+                        </div>
+                        <div class="metadata-item">
+                            <div class="metadata-label">File Size</div>
+                            <div class="metadata-value">${fileSizeKB} KB</div>
+                        </div>
+                    `;
+
+                    // Setup preview with frame-by-frame support
+                    // console.log('Setting up Lottie preview with frame slider...');
+                    await setupPreviewFrameSlider(lottieJson);
+
+                    // Start auto-play by default
+                    window.previewPlaybackMode = 'auto';
+                    startPreviewAnimation();
+
+                    showSuccess('✅ Lottie animation loaded !');
+
+                    // Scroll to preview section smoothly after a short delay
+                    setTimeout(() => {
+                        const previewPanel = document.getElementById('lottiePreviewPanel');
+                        if (previewPanel) {
+                            previewPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
+                    }, 400);
+
+                } catch (error) {
+                    // console.error('Error loading Lottie file:', error);
+                    showError('❌ Invalid Lottie JSON file: ' + error.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+
+
+        // Utility functions
+        function showSuccess(message) {
+            showAlert(message, 'success');
+        }
+
+        function showError(message) {
+            showAlert(message, 'danger');
+        }
+
+        function showValidationError(message) {
+            const validationFeedback = document.getElementById('validationFeedback');
+            validationFeedback.textContent = message;
+            validationFeedback.classList.remove('hidden');
+
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                validationFeedback.classList.add('hidden');
+            }, 5000);
+        }
+
+        function hideValidationError() {
+            const validationFeedback = document.getElementById('validationFeedback');
+            validationFeedback.classList.add('hidden');
+        }
+
+        function showUploadValidationError(message) {
+            const uploadValidationError = document.getElementById('uploadValidationError');
+            uploadValidationError.textContent = message;
+            uploadValidationError.classList.remove('hidden');
+
+            // Keep persistent - no auto-hide for upload errors
+        }
+
+        function hideUploadValidationError() {
+            const uploadValidationError = document.getElementById('uploadValidationError');
+            uploadValidationError.classList.add('hidden');
+        }
+
+        function showAlert(message, type) {
+            const container = document.getElementById('errorContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+
+            container.innerHTML = '';
+            container.appendChild(alert);
+
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        // Setup parameter change listeners
+        function setupParameterListeners() {
+            const parameterInputs = [
+                'width', 'height', 'fps', 'startTime', 'endTime', 'quality', 'Loop'
+            ];
+
+            parameterInputs.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('input', function () {
+                        // Hide any validation errors when parameters change
+                        hideValidationError();
+                        hideUploadValidationError();
+
+                        // Clear progress text when parameters change
+                        document.getElementById('progressText').textContent = '';
+
+                        // Only clear Lottie output if there's already a generated output (check if download button is visible)
+                        if (!document.getElementById('downloadBtn').classList.contains('hidden')) {
+                            // Reset lottie preview (keep video preview and settings)
+                            const lottiePreview = document.getElementById('lottiePreview');
+                            lottiePreview.innerHTML = '<p>Lottie animation will appear here</p>';
+
+                            // Hide frame slider
+                            const frameSliderContainer = document.getElementById('frameSliderContainer');
+                            if (frameSliderContainer) {
+                                frameSliderContainer.classList.add('hidden');
+                            }
+
+                            // Clear lottie metadata
+                            document.getElementById('lottieMetadata').innerHTML = '';
+
+                            // Hide download button
+                            document.getElementById('downloadBtn').classList.add('hidden');
+
+                            // Reset generate button to active state
+                            const generateBtn = document.getElementById('generateBtn');
+                            const generateText = document.getElementById('generateText');
+                            generateBtn.disabled = false;
+                            generateBtn.style.background = '';
+                            generateText.textContent = 'Generate Lottie File';
+
+                            // Stop any running animations
+                            if (window.generatorLottieControls && window.generatorLottieControls.pause) {
+                                window.generatorLottieControls.pause();
+                            }
+
+                            showAlert('⚠️ Parameters changed. Please regenerate to see updated results.', 'warning');
+                        }
+                    });
+                }
+            });
+        }
+
+        function showAlert(message, type) {
+            const container = document.getElementById('errorContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+
+            container.innerHTML = '';
+            container.appendChild(alert);
+
+            setTimeout(() => {
+                alert.remove();
+            }, 4000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function () {
+            setupDragAndDrop();
+            setupParameterListeners();
+
+            // Set initial theme based on system preference
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            document.getElementById('theme-text').innerHTML = currentTheme === 'light' ? ' Dark Mode' : ' Light Mode';
+        });
+    </script>
+</body>
+
+</html>
